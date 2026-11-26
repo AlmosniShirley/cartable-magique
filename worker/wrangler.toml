@@ -1,0 +1,18 @@
+# Relais Cartable Magique ⇄ agent Dust (Cloudflare Worker)
+name = "cartable-magique-relais"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+[vars]
+DUST_BASE_URL = "https://dust.tt"
+# Même espace Dust que les outils IA FOR GOOD
+DUST_WORKSPACE_ID = "LiNKoSV40F"
+# Agent éducatif enfants
+DUST_AGENT_ID = "3Ii6TVKNhK"
+# Ajouter le domaine du futur site ici
+ALLOWED_ORIGINS = "https://almosnishirley.github.io,http://localhost:8000"
+
+# Secrets — jamais dans ce fichier (npx wrangler secret put <NOM> depuis worker/) :
+#   DUST_API_KEY   clé API Dust (obligatoire)
+#   ACCESS_CODE    code personnel de Shirley (tests)
+#   FAMILY_CODES   codes gratuits donnés aux familles, séparés par des virgules

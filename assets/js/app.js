@@ -1,0 +1,253 @@
+/* =====================================================================
+   Cartable Magique — page d'accueil et conversation avec la machine
+   La page ne parle jamais à Dust directement : elle passe par le relais
+   (worker/), qui garde la clé secrète et vérifie le code d'accès.
+   ===================================================================== */
+(function () {
+  "use strict";
+  var C = window.CARTABLE || {};
+  var API = String(C.API || "").replace(/\/$/, "");
+  var $ = function (id) { return document.getElementById(id); };
+  var POLL_MS = 3000, POLL_MAX = 110;           // ~5 min d'attente maximum
+  var PHOTO_MAX_PX = 1600;
+  var ATTENTES = [
+    [0, "La machine prépare ta mission…"],
+    [6, "Elle invente les épreuves…"],
+    [12, "Elle cache les corrections dans des coffres…"],
+    [20, "Elle polit ton badge…"],
+    [35, "Encore un petit instant, la mission est presque prête…"]
+  ];
+
+  var code = sessionStorage.getItem("cm-code") || "";
+  var conversationId = null;
+  var photos = { depart: null, suite: null };   // { dataUrl }
+
+  /* ---------- Affichage du markdown de la machine ---------- */
+  function rendre(markdown, el) {
+    markdown = String(markdown || "").replace(/[ \t]*:cite\[[^\]]*\]/g, "");
+    var html = window.marked ? window.marked.parse(markdown) : "";
+    var safe = html && window.DOMPurify ? window.DOMPurify.sanitize(html) : "";
+    if (safe) el.innerHTML = safe;
+    else { var pre = document.createElement("pre"); pre.textContent = markdown; el.innerHTML = ""; el.appendChild(pre); }
+    Array.prototype.forEach.call(el.querySelectorAll("a"), function (a) { a.target = "_blank"; a.rel = "noopener noreferrer"; });
+  }
+
+  /* ---------- Exemple ---------- */
+  var ex = window.CARTABLE_EXEMPLE;
+  if (ex) {
+    $("exemple-demande").textContent = ex.demande;
+    rendre(ex.mission, $("exemple-mission"));
+    $("exemple-deplier").addEventListener("click", function () {
+      var m = $("exemple-mission"), ouvert = m.classList.toggle("repliee") === false;
+      this.setAttribute("aria-expanded", String(ouvert));
+      this.textContent = ouvert ? "Replier la mission" : "Voir toute la mission";
+      if (!ouvert) $("exemple").scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  /* ---------- Contact ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-contact]"), function (a) {
+    if (C.EMAIL) a.href = "mailto:" + C.EMAIL + "?subject=" + encodeURIComponent("Code d'accès Cartable Magique");
+  });
+
+  /* ---------- Appels au relais ---------- */
+  function api(path, body) {
+    var opts = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+    return fetch(API + path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) { var e = new Error(data.error || "La machine ne répond pas. Réessayez dans un instant."); e.status = r.status; throw e; }
+        return data;
+      });
+    }, function () { throw new Error("Connexion impossible. Vérifiez Internet, puis réessayez."); });
+  }
+
+  function montrerErreur(id, msg) { var el = $(id); el.textContent = msg; el.hidden = !msg; }
+
+  /* ---------- Étape 1 : le parent ouvre le cartable ---------- */
+  function ouvrir() {
+    $("porte").hidden = true;
+    $("depart").hidden = false;
+  }
+
+  $("porte").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var saisie = $("code").value.trim(), accord = $("accord").checked;
+    $("code").removeAttribute("aria-invalid");
+    if (!saisie) { $("code").setAttribute("aria-invalid", "true"); montrerErreur("porte-erreur", "Entrez le code d'accès."); $("code").focus(); return; }
+    if (!accord) { montrerErreur("porte-erreur", "Cochez la case pour confirmer que vous accompagnez votre enfant."); $("accord").focus(); return; }
+    var btn = this.querySelector("[type=submit]");
+    btn.disabled = true; montrerErreur("porte-erreur", "");
+    // Vérification du code sans contacter la machine : avec un bon code et un
+    // message vide, le relais répond « message vide » (400) au lieu de 401.
+    api("/start", { accessCode: saisie, message: "" }).then(function () { return true; }, function (err) {
+      if (err.status === 400) return true;
+      throw err;
+    }).then(function () {
+      code = saisie;
+      sessionStorage.setItem("cm-code", code);
+      ouvrir();
+      $("classe").focus();
+    }).catch(function (err) {
+      if (err.status === 401) { $("code").setAttribute("aria-invalid", "true"); montrerErreur("porte-erreur", "Ce code ne fonctionne pas. Vérifiez-le, ou demandez-en un."); }
+      else montrerErreur("porte-erreur", err.message);
+    }).then(function () { btn.disabled = false; });
+  });
+
+  /* ---------- Photos : réduites avant l'envoi ---------- */
+  function reduirePhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type || "image/")) return reject(new Error("Ce fichier n'est pas une photo."));
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, PHOTO_MAX_PX / Math.max(img.width, img.height));
+        var cv = document.createElement("canvas");
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Impossible de lire cette photo. Essayez une capture d'écran ou un autre format.")); };
+      img.src = url;
+    });
+  }
+
+  function brancherPhoto(cle) {
+    var input = $("photo-" + cle), apercu = $("apercu-" + cle), errId = cle + "-erreur";
+    function vider() { photos[cle] = null; input.value = ""; apercu.innerHTML = ""; apercu.hidden = true; }
+    input.addEventListener("change", function () {
+      var f = input.files[0];
+      if (!f) return;
+      reduirePhoto(f).then(function (dataUrl) {
+        photos[cle] = { dataUrl: dataUrl };
+        apercu.innerHTML = "";
+        var im = document.createElement("img"); im.src = dataUrl; im.alt = "Aperçu de la photo";
+        var b = document.createElement("button"); b.type = "button"; b.textContent = "Retirer";
+        b.addEventListener("click", vider);
+        apercu.appendChild(im); apercu.appendChild(b); apercu.hidden = false;
+        montrerErreur(errId, "");
+      }, function (err) { vider(); montrerErreur(errId, err.message); });
+    });
+    return vider;
+  }
+  var viderDepart = brancherPhoto("depart"), viderSuite = brancherPhoto("suite");
+
+  /* ---------- Puces de passions ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-passion]"), function (b) {
+    b.addEventListener("click", function () {
+      $("passion").value = b.getAttribute("data-passion");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-passion]"), function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+    });
+  });
+
+  /* ---------- Fil de la conversation ---------- */
+  function bulleEnfant(texte, dataUrl) {
+    var d = document.createElement("div"); d.className = "bulle bulle-enfant";
+    var p = document.createElement("p"); p.textContent = texte; d.appendChild(p);
+    if (dataUrl) { var im = document.createElement("img"); im.src = dataUrl; im.alt = "Photo de l'exercice envoyée"; d.appendChild(im); }
+    $("fil").appendChild(d);
+    d.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+
+  function bulleMachine(markdown, erreur) {
+    var d = document.createElement("div"); d.className = "bulle bulle-machine" + (erreur ? " bulle-erreur" : "");
+    var m = document.createElement("div"); m.className = "mission";
+    if (erreur) { var p = document.createElement("p"); p.textContent = markdown; m.appendChild(p); }
+    else rendre(markdown, m);
+    d.appendChild(m);
+    $("fil").appendChild(d);
+    d.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function occupe(oui) {
+    $("attente").hidden = !oui;
+    $("suite").hidden = oui;
+    $("suite").querySelector("[type=submit]").disabled = oui;
+    Array.prototype.forEach.call(document.querySelectorAll(".outils-fin button"), function (b) { b.disabled = oui; });
+    if (oui) $("attente-texte").textContent = ATTENTES[0][1];
+  }
+
+  function attendre(n) {
+    return new Promise(function (r) { setTimeout(r, POLL_MS); }).then(function () {
+      return api("/result?c=" + encodeURIComponent(conversationId));
+    }).then(function (data) {
+      if (data.status === "done") return data.content;
+      if (data.status === "error") throw new Error(data.error || "La machine n'a pas pu répondre.");
+      if (n >= POLL_MAX) throw new Error("La machine met trop de temps. Réessayez dans un moment.");
+      ATTENTES.forEach(function (a) { if (n === a[0]) $("attente-texte").textContent = a[1]; });
+      return attendre(n + 1);
+    });
+  }
+
+  function envoyer(chemin, corps, texte, photo) {
+    bulleEnfant(texte, photo && photo.dataUrl);
+    occupe(true);
+    return api(chemin, corps).then(function (data) {
+      if (data.conversationId) conversationId = data.conversationId;
+      return attendre(0);
+    }).then(function (contenu) {
+      bulleMachine(contenu);
+    }).catch(function (err) {
+      if (err.status === 401) { sessionStorage.removeItem("cm-code"); bulleMachine("Le code d'accès ne fonctionne plus. Rechargez la page et entrez un nouveau code.", true); }
+      else bulleMachine(err.message, true);
+    }).then(function () { occupe(false); });
+  }
+
+  /* ---------- Étapes 2 et 3 : lancer la mission ---------- */
+  $("depart").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var classe = $("classe").value, passion = $("passion").value.trim(), devoir = $("devoir").value.trim(), photo = photos.depart;
+    Array.prototype.forEach.call(this.querySelectorAll("[aria-invalid]"), function (el) { el.removeAttribute("aria-invalid"); });
+    var manque = !classe ? "classe" : !passion ? "passion" : (!devoir && !photo) ? "devoir" : null;
+    if (manque) {
+      $(manque).setAttribute("aria-invalid", "true"); $(manque).focus();
+      montrerErreur("depart-erreur", manque === "devoir" ? "Écrivez le devoir, ou ajoutez une photo de l'exercice." : manque === "classe" ? "Choisissez la classe." : "Dites ce que votre enfant adore.");
+      return;
+    }
+    montrerErreur("depart-erreur", "");
+    var texte = "Je suis en " + classe + ". J'adore " + passion + ". " +
+      (devoir ? "Mon devoir : " + devoir : "Mon devoir est sur la photo.") +
+      (devoir && photo ? " (Il y a aussi une photo de l'exercice.)" : "");
+    var corps = { accessCode: code, message: texte };
+    if (photo) corps.image = { dataUrl: photo.dataUrl };
+    $("depart").hidden = true;
+    $("salle").hidden = false;
+    $("fil").innerHTML = "";
+    envoyer("/start", corps, texte, photo);
+    viderDepart();
+  });
+
+  /* ---------- Étape 4 : répondre à la machine ---------- */
+  $("suite").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var texte = $("reponse").value.trim(), photo = photos.suite;
+    if (!texte && !photo) { montrerErreur("suite-erreur", "Écris un message à la machine."); $("reponse").focus(); return; }
+    if (!conversationId) { montrerErreur("suite-erreur", "Commence d'abord une nouvelle mission."); return; }
+    montrerErreur("suite-erreur", "");
+    if (!texte) texte = "Voici une photo.";
+    var corps = { accessCode: code, conversationId: conversationId, message: texte };
+    if (photo) corps.image = { dataUrl: photo.dataUrl };
+    $("reponse").value = "";
+    envoyer("/reply", corps, texte, photo);
+    viderSuite();
+  });
+  $("reponse").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("suite").requestSubmit(); }
+  });
+
+  $("imprimer").addEventListener("click", function () { window.print(); });
+  $("nouvelle").addEventListener("click", function () {
+    conversationId = null;
+    $("fil").innerHTML = "";
+    $("salle").hidden = true;
+    $("depart").hidden = false;
+    $("devoir").value = "";
+    $("mission").scrollIntoView({ behavior: "smooth" });
+    $("devoir").focus({ preventScroll: true });
+  });
+
+  /* ---------- Démarrage ---------- */
+  if (!API) { $("porte").hidden = true; $("ferme").hidden = false; return; }
+  if (code) { $("code").value = code; $("accord").checked = false; }
+})();
