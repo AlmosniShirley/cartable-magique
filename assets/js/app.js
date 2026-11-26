@@ -20,7 +20,8 @@
 
   var code = sessionStorage.getItem("cm-code") || "";
   var conversationId = null;
-  var photos = { depart: null, suite: null };   // { dataUrl }
+  var MAX_PHOTOS = 5;
+  var photos = { depart: [], suite: [] };       // listes de dataUrl (JPEG réduits)
 
   /* ---------- Affichage du markdown de la machine ---------- */
   function rendre(markdown, el) {
@@ -37,12 +38,6 @@
   if (ex) {
     $("exemple-demande").textContent = ex.demande;
     rendre(ex.mission, $("exemple-mission"));
-    $("exemple-deplier").addEventListener("click", function () {
-      var m = $("exemple-mission"), ouvert = m.classList.toggle("repliee") === false;
-      this.setAttribute("aria-expanded", String(ouvert));
-      this.textContent = ouvert ? "Replier la mission" : "Voir toute la mission";
-      if (!ouvert) $("exemple").scrollIntoView({ behavior: "smooth" });
-    });
   }
 
   /* ---------- Contact ---------- */
@@ -115,19 +110,38 @@
 
   function brancherPhoto(cle) {
     var input = $("photo-" + cle), apercu = $("apercu-" + cle), errId = cle + "-erreur";
-    function vider() { photos[cle] = null; input.value = ""; apercu.innerHTML = ""; apercu.hidden = true; }
-    input.addEventListener("change", function () {
-      var f = input.files[0];
-      if (!f) return;
-      reduirePhoto(f).then(function (dataUrl) {
-        photos[cle] = { dataUrl: dataUrl };
-        apercu.innerHTML = "";
-        var im = document.createElement("img"); im.src = dataUrl; im.alt = "Aperçu de la photo";
+    var bouton = document.querySelector('label[for="photo-' + cle + '"]');
+    function afficher() {
+      apercu.innerHTML = "";
+      photos[cle].forEach(function (dataUrl, i) {
+        var f = document.createElement("figure");
+        var im = document.createElement("img"); im.src = dataUrl; im.alt = "Photo " + (i + 1);
         var b = document.createElement("button"); b.type = "button"; b.textContent = "Retirer";
-        b.addEventListener("click", vider);
-        apercu.appendChild(im); apercu.appendChild(b); apercu.hidden = false;
-        montrerErreur(errId, "");
-      }, function (err) { vider(); montrerErreur(errId, err.message); });
+        b.setAttribute("aria-label", "Retirer la photo " + (i + 1));
+        b.addEventListener("click", function () { photos[cle].splice(i, 1); afficher(); });
+        f.appendChild(im); f.appendChild(b); apercu.appendChild(f);
+      });
+      apercu.hidden = photos[cle].length === 0;
+      var plein = photos[cle].length >= MAX_PHOTOS;
+      input.disabled = plein;
+      bouton.classList.toggle("inactif", plein);
+      bouton.lastChild.textContent = photos[cle].length ? (plein ? " " + MAX_PHOTOS + " photos maximum" : " Ajouter une autre photo") : bouton.getAttribute("data-texte");
+    }
+    bouton.setAttribute("data-texte", bouton.lastChild.textContent);
+    function vider() { photos[cle] = []; input.value = ""; afficher(); }
+    input.addEventListener("change", function () {
+      var fichiers = Array.prototype.slice.call(input.files || []);
+      input.value = "";
+      if (!fichiers.length) return;
+      var place = MAX_PHOTOS - photos[cle].length;
+      if (fichiers.length > place) montrerErreur(errId, "5 photos maximum : les photos en trop n'ont pas été ajoutées.");
+      else montrerErreur(errId, "");
+      Promise.all(fichiers.slice(0, place).map(function (f) {
+        return reduirePhoto(f).then(function (d) { return d; }, function (err) { montrerErreur(errId, err.message); return null; });
+      })).then(function (liste) {
+        liste.forEach(function (d) { if (d && photos[cle].length < MAX_PHOTOS) photos[cle].push(d); });
+        afficher();
+      });
     });
     return vider;
   }
@@ -142,10 +156,14 @@
   });
 
   /* ---------- Fil de la conversation ---------- */
-  function bulleEnfant(texte, dataUrl) {
+  function bulleEnfant(texte, liste) {
     var d = document.createElement("div"); d.className = "bulle bulle-enfant";
     var p = document.createElement("p"); p.textContent = texte; d.appendChild(p);
-    if (dataUrl) { var im = document.createElement("img"); im.src = dataUrl; im.alt = "Photo de l'exercice envoyée"; d.appendChild(im); }
+    if (liste && liste.length) {
+      var g = document.createElement("div"); g.className = "vignettes";
+      liste.forEach(function (dataUrl, i) { var im = document.createElement("img"); im.src = dataUrl; im.alt = "Photo " + (i + 1) + " envoyée"; g.appendChild(im); });
+      d.appendChild(g);
+    }
     $("fil").appendChild(d);
     d.scrollIntoView({ behavior: "smooth", block: "end" });
   }
@@ -180,8 +198,8 @@
     });
   }
 
-  function envoyer(chemin, corps, texte, photo) {
-    bulleEnfant(texte, photo && photo.dataUrl);
+  function envoyer(chemin, corps, texte, liste) {
+    bulleEnfant(texte, liste);
     occupe(true);
     return api(chemin, corps).then(function (data) {
       if (data.conversationId) conversationId = data.conversationId;
@@ -197,7 +215,7 @@
   /* ---------- Étapes 2 et 3 : lancer la mission ---------- */
   $("depart").addEventListener("submit", function (e) {
     e.preventDefault();
-    var classe = $("classe").value, passion = $("passion").value.trim(), devoir = $("devoir").value.trim(), photo = photos.depart;
+    var classe = $("classe").value, passion = $("passion").value.trim(), devoir = $("devoir").value.trim(), liste = photos.depart.slice(), photo = liste.length > 0;
     Array.prototype.forEach.call(this.querySelectorAll("[aria-invalid]"), function (el) { el.removeAttribute("aria-invalid"); });
     var manque = !classe ? "classe" : !passion ? "passion" : (!devoir && !photo) ? "devoir" : null;
     if (manque) {
@@ -205,31 +223,46 @@
       montrerErreur("depart-erreur", manque === "devoir" ? "Écrivez le devoir, ou ajoutez une photo de l'exercice." : manque === "classe" ? "Choisissez la classe." : "Dites ce que votre enfant adore.");
       return;
     }
+    // Profil facultatif : fonctionnement (donnée de santé → accord explicite) et préférences
+    var coches = function (sel) { return Array.prototype.map.call(document.querySelectorAll(sel + ":checked"), function (i) { return i.value; }); };
+    var fonctionnement = coches('input[name="fonctionnement"]');
+    var preferences = coches('input[name="preference"]').concat(coches('input[name="univers"]'));
+    var autre = $("profil-autre").value.trim();
+    if ((fonctionnement.length || autre) && !$("accord-profil").checked) {
+      montrerErreur("depart-erreur", "Pour transmettre les informations sur le fonctionnement de votre enfant, cochez la case d'accord (ou décochez ces informations).");
+      $("accord-profil").focus();
+      return;
+    }
+    var profil = [];
+    if (fonctionnement.length) profil.push("mon fonctionnement : " + fonctionnement.join(", "));
+    if (preferences.length) profil.push("je préfère " + preferences.join(" et "));
+    if (autre) profil.push("à savoir aussi : " + autre);
     montrerErreur("depart-erreur", "");
     var texte = "Je suis en " + classe + ". J'adore " + passion + ". " +
-      (devoir ? "Mon devoir : " + devoir : "Mon devoir est sur la photo.") +
-      (devoir && photo ? " (Il y a aussi une photo de l'exercice.)" : "");
+      (profil.length ? "Infos de mon parent pour adapter la mission : " + profil.join(" ; ") + ". " : "") +
+      (devoir ? "Mon devoir : " + devoir : (liste.length > 1 ? "Mon devoir est sur les " + liste.length + " photos." : "Mon devoir est sur la photo.")) +
+      (devoir && photo ? (liste.length > 1 ? " (Il y a aussi " + liste.length + " photos de l'exercice.)" : " (Il y a aussi une photo de l'exercice.)") : "");
     var corps = { accessCode: code, message: texte };
-    if (photo) corps.image = { dataUrl: photo.dataUrl };
+    if (photo) corps.images = liste.map(function (d) { return { dataUrl: d }; });
     $("depart").hidden = true;
     $("salle").hidden = false;
     $("fil").innerHTML = "";
-    envoyer("/start", corps, texte, photo);
+    envoyer("/start", corps, texte, liste);
     viderDepart();
   });
 
   /* ---------- Étape 4 : répondre à la machine ---------- */
   $("suite").addEventListener("submit", function (e) {
     e.preventDefault();
-    var texte = $("reponse").value.trim(), photo = photos.suite;
+    var texte = $("reponse").value.trim(), liste = photos.suite.slice(), photo = liste.length > 0;
     if (!texte && !photo) { montrerErreur("suite-erreur", "Écris un message à la machine."); $("reponse").focus(); return; }
     if (!conversationId) { montrerErreur("suite-erreur", "Commence d'abord une nouvelle mission."); return; }
     montrerErreur("suite-erreur", "");
-    if (!texte) texte = "Voici une photo.";
+    if (!texte) texte = liste.length > 1 ? "Voici mes " + liste.length + " photos." : "Voici une photo.";
     var corps = { accessCode: code, conversationId: conversationId, message: texte };
-    if (photo) corps.image = { dataUrl: photo.dataUrl };
+    if (photo) corps.images = liste.map(function (d) { return { dataUrl: d }; });
     $("reponse").value = "";
-    envoyer("/reply", corps, texte, photo);
+    envoyer("/reply", corps, texte, liste);
     viderSuite();
   });
   $("reponse").addEventListener("keydown", function (e) {

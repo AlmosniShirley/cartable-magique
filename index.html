@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cartable Magique · Les devoirs deviennent des missions</title>
-  <meta name="description" content="Cartable Magique transforme les devoirs du CP au collège en missions amusantes, selon la passion de l'enfant. À faire avec un parent. Gratuit.">
+  <meta name="description" content="Cartable Magique transforme les devoirs du CP au collège en missions amusantes, selon la passion de l'enfant et sa façon d'apprendre (TDAH, dys, hypersensibilité…). À faire avec un parent. Gratuit.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=1">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -39,7 +39,7 @@
         <div class="hero-texte">
           <p class="sur-titre">Du CP au collège · avec un parent · gratuit</p>
           <h1>Les devoirs deviennent des <span class="surligne">missions</span>.</h1>
-          <p class="chapo">Ton enfant dit ce qu'il aime (dinosaures, foot, Minecraft, magie…) et la machine transforme son devoir en aventure : astuces pour retenir, épreuves, indices et corrections cachées.</p>
+          <p class="chapo">Ton enfant dit ce qu'il aime (dinosaures, foot, Minecraft, magie…) et la machine transforme son devoir en aventure : astuces pour retenir, épreuves, indices et corrections cachées. Elle s'adapte aussi à sa façon d'apprendre&nbsp;: TDAH, dys, hypersensibilité…</p>
           <div class="actions">
             <a class="btn" href="#mission">Commencer une mission</a>
             <a class="btn btn-clair" href="#exemple">Voir un exemple</a>
@@ -48,14 +48,13 @@
         </div>
         <div class="hero-carte" aria-hidden="true">
           <div class="mini-mission">
-            <p class="mini-titre">🦖 Mission : le trésor de la table de 3</p>
+            <p class="mini-titre">⛏️ Mission Minecraft : l'inventaire de Léa</p>
             <ul>
-              <li><span>⭐</span> Les empreintes de dinosaures</li>
-              <li><span>⭐⭐</span> Les œufs dans les nids</li>
-              <li><span>⭐⭐⭐</span> Le pont des tricératops</li>
-              <li class="verrou"><span>⭐⭐⭐⭐⭐</span> Le boss tyrannosaure</li>
+              <li><span>🚀</span> Démarrage express</li>
+              <li><span>🧠</span> Kit mémoire : « Je donne, j'enlève ! »</li>
+              <li class="verrou"><span>🎮</span> Épreuve : 24 − 9 = …</li>
             </ul>
-            <p class="mini-badge">🏅 Badge à gagner : <b>Dino-compteur</b></p>
+            <p class="mini-badge">🧩 Un coup de pouce si tu bloques, jamais la réponse</p>
           </div>
           <span class="etoile e1">✦</span><span class="etoile e2">✦</span><span class="etoile e3">✦</span>
         </div>
@@ -76,12 +75,12 @@
           <li>
             <span class="num">2</span>
             <h3>On présente l'enfant</h3>
-            <p>Sa classe et ce qu'il adore. <strong>Pas de prénom</strong>, pas d'école : la machine n'en a pas besoin.</p>
+            <p>Sa classe, ce qu'il adore et, si vous le souhaitez, ce qui l'aide (TDAH, dys, consignes courtes…). <strong>Pas de prénom</strong>, pas d'école.</p>
           </li>
           <li>
             <span class="num">3</span>
             <h3>On donne le devoir</h3>
-            <p>Recopiez la consigne, ou prenez une <strong>photo nette</strong> de l'exercice. Une leçon à apprendre marche aussi.</p>
+            <p>Recopiez la consigne, ou prenez une ou plusieurs <strong>photos nettes</strong> (jusqu'à 5). Une leçon à apprendre marche aussi.</p>
           </li>
           <li>
             <span class="num">4</span>
@@ -99,12 +98,11 @@
     <section id="exemple" class="bloc bloc-teinte">
       <div class="wrap">
         <h2>Un exemple réel</h2>
-        <p class="intro">Voici la mission préparée par la machine pour cette demande (à peine retouchée pour l'exemple). Cliquez sur « 🔓 Correction » pour voir comment les réponses sont cachées.</p>
+        <p class="intro">Un vrai devoir de CE2, pour un enfant fan de Minecraft qui a du mal à rester concentré. Voici ce que la machine a vraiment répondu, sans retouche : des consignes courtes, une seule chose à faire à la fois, et la réponse jamais donnée d'avance.</p>
         <div class="chat chat-exemple">
           <div class="bulle bulle-enfant"><p id="exemple-demande"></p></div>
           <div class="bulle bulle-machine">
-            <div class="mission repliee" id="exemple-mission"></div>
-            <button type="button" class="btn btn-clair btn-petit deplier" id="exemple-deplier" aria-expanded="false" aria-controls="exemple-mission">Voir toute la mission</button>
+            <div class="mission" id="exemple-mission"></div>
           </div>
         </div>
       </div>
@@ -156,15 +154,42 @@
             <button type="button" data-passion="la danse">💃 Danse</button>
           </div>
 
+          <fieldset class="profil">
+            <legend>Ce qui aide votre enfant <span>(facultatif)</span></legend>
+            <p class="aide">La machine adapte la mission : consignes découpées en petites étapes, moins de texte, univers plus sobre ou plus immersif.</p>
+            <p class="profil-titre">Sa façon d'apprendre</p>
+            <div class="cases" role="group" aria-label="Sa façon d'apprendre">
+              <label><input type="checkbox" name="fonctionnement" value="TDAH ou difficultés d'attention"> TDAH / attention</label>
+              <label><input type="checkbox" name="fonctionnement" value="dyslexie"> Dyslexie</label>
+              <label><input type="checkbox" name="fonctionnement" value="dyspraxie"> Dyspraxie</label>
+              <label><input type="checkbox" name="fonctionnement" value="dyscalculie"> Dyscalculie</label>
+              <label><input type="checkbox" name="fonctionnement" value="hypersensibilité"> Hypersensibilité</label>
+              <label><input type="checkbox" name="fonctionnement" value="autisme (TSA)"> Autisme (TSA)</label>
+              <label><input type="checkbox" name="fonctionnement" value="haut potentiel"> Haut potentiel</label>
+            </div>
+            <p class="profil-titre">Ce qu'il ou elle préfère</p>
+            <div class="cases" role="group" aria-label="Ses préférences">
+              <label><input type="checkbox" name="preference" value="des consignes très courtes et directes"> Consignes très courtes</label>
+              <label><input type="radio" name="univers" value="un habillage sobre, sans trop d'histoire"> Univers sobre</label>
+              <label><input type="radio" name="univers" value="un univers très immersif"> Univers très immersif</label>
+            </div>
+            <label for="profil-autre">Autre chose à savoir</label>
+            <input id="profil-autre" type="text" maxlength="200" placeholder="Par exemple : se fatigue vite à l'écrit, adore les défis chronométrés">
+            <label class="case">
+              <input id="accord-profil" type="checkbox">
+              <span>J'accepte que ces informations sur le fonctionnement de mon enfant soient transmises à la machine, uniquement pour adapter la mission. <a href="confidentialite.html#fonctionnement">En savoir plus</a>.</span>
+            </label>
+          </fieldset>
+
           <h3><span class="num num-petit">3</span> On donne le devoir</h3>
           <label for="devoir">Le devoir ou la leçon</label>
           <textarea id="devoir" rows="4" maxlength="3500" placeholder="Recopiez la consigne, ou écrivez par exemple : « apprendre la table de 3 », « les verbes du 1er groupe au présent »…"></textarea>
           <div class="photo">
-            <input id="photo-depart" class="photo-input" type="file" accept="image/*" capture="environment">
-            <label for="photo-depart" class="btn btn-clair btn-petit">📷 Ajouter une photo de l'exercice</label>
+            <input id="photo-depart" class="photo-input" type="file" accept="image/*" multiple>
+            <label for="photo-depart" class="btn btn-clair btn-petit">📷<span> Ajouter des photos de l'exercice</span></label>
             <div class="photo-apercu" id="apercu-depart" hidden></div>
           </div>
-          <p class="aide">Sur la photo, cachez le nom de l'enfant et celui de l'école.</p>
+          <p class="aide">Jusqu'à 5 photos (un exercice sur plusieurs pages, la leçon + l'exercice…). Cachez le nom de l'enfant et celui de l'école.</p>
           <p class="erreur" id="depart-erreur" role="alert" hidden></p>
           <button class="btn" type="submit">Lancer la mission 🚀</button>
         </form>
@@ -180,8 +205,8 @@
             <label for="reponse" class="visuel-masque">Ta réponse à la machine</label>
             <textarea id="reponse" rows="2" maxlength="3500" placeholder="Écris à la machine : « c'est trop dur », « corrige ma réponse : … »"></textarea>
             <div class="suite-actions">
-              <input id="photo-suite" class="photo-input" type="file" accept="image/*" capture="environment">
-              <label for="photo-suite" class="btn btn-clair btn-petit" title="Ajouter une photo">📷 Photo</label>
+              <input id="photo-suite" class="photo-input" type="file" accept="image/*" multiple>
+              <label for="photo-suite" class="btn btn-clair btn-petit" title="Ajouter des photos">📷<span> Photos</span></label>
               <div class="photo-apercu" id="apercu-suite" hidden></div>
               <button class="btn btn-petit" type="submit">Envoyer</button>
             </div>
@@ -207,8 +232,12 @@
             <p>La machine ne donne pas la réponse tout de suite. Elle propose des astuces, des indices, puis la correction, après l'essai de l'enfant.</p>
           </article>
           <article>
+            <h3>🧩 Pour tous les cerveaux</h3>
+            <p>Consignes explicites, découpées en petites étapes, sans surcharge. Indiquez si votre enfant a un TDAH, un trouble dys ou une hypersensibilité : la machine s'adapte, sans jamais poser de diagnostic.</p>
+          </article>
+          <article>
             <h3>🔒 Rien sur votre enfant</h3>
-            <p>Pas de compte, pas de prénom, pas de cookie. Ne partagez ni nom, ni école, ni photo de visage. <a href="confidentialite.html">En savoir plus</a>.</p>
+            <p>Pas de compte, pas de prénom, pas de cookie. Les infos sur sa façon d'apprendre sont facultatives. Ne partagez ni nom, ni école, ni photo de visage. <a href="confidentialite.html">En savoir plus</a>.</p>
           </article>
           <article>
             <h3>👀 Restez à côté</h3>
@@ -231,9 +260,9 @@
   </footer>
 
   <script src="assets/js/config.js?v=1"></script>
-  <script src="assets/js/exemple.js?v=2"></script>
+  <script src="assets/js/exemple.js?v=3"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=1"></script>
+  <script src="assets/js/app.js?v=4"></script>
 </body>
 </html>

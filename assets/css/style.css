@@ -91,7 +91,7 @@ h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; letter-spacing: -.02
 .mini-titre { font: 800 1.15rem var(--titres); margin-bottom: 1rem; }
 .mini-mission ul { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .55rem; }
 .mini-mission li { display: flex; gap: .7rem; align-items: center; background: var(--creme); border-radius: 12px; padding: .6rem .8rem; font-size: 1rem; }
-.mini-mission li span { min-width: 5.4em; font-size: .8rem; letter-spacing: -.05em; }
+.mini-mission li span { min-width: 1.6em; }
 .mini-mission li.verrou { background: var(--soleil-pale); font-weight: 700; }
 .mini-badge { margin: 0; background: var(--menthe-pale); color: #11634c; border-radius: 12px; padding: .7rem .9rem; font-size: 1rem; }
 .etoile { position: absolute; color: var(--soleil); font-size: 2rem; animation: briller 2.4s ease-in-out infinite; }
@@ -122,7 +122,7 @@ h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; letter-spacing: -.02
 .bulle { max-width: 100%; border-radius: var(--rayon); padding: 1rem 1.3rem; }
 .bulle p:last-child { margin-bottom: 0; }
 .bulle-enfant { align-self: flex-end; max-width: 80%; background: var(--violet); color: #fff; border-bottom-right-radius: 6px; font-weight: 700; }
-.bulle-enfant img { display: block; max-height: 180px; border-radius: 12px; margin-top: .6rem; }
+
 .bulle-machine { align-self: flex-start; width: 100%; background: var(--blanc); border: 2px solid var(--bord); border-bottom-left-radius: 6px; box-shadow: var(--ombre); padding: 1.4rem clamp(1rem, 3vw, 2rem); position: relative; }
 .bulle-machine::before { content: "✨ La machine"; display: block; font: 700 .85rem var(--titres); color: var(--violet); margin-bottom: .6rem; }
 .bulle-erreur { background: #fff0ee; border-color: #ffc9c0; }
@@ -169,7 +169,11 @@ textarea { resize: vertical; }
 .photo-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .photo-input:focus-visible + label { outline: 3px solid var(--violet); outline-offset: 3px; }
 .photo label.btn, .suite-actions label.btn { margin: 0; }
-.photo-apercu { display: flex; align-items: center; gap: .5rem; font-size: .95rem; }
+.photo-apercu { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .7rem; font-size: .95rem; width: 100%; }
+.photo-apercu figure { margin: 0; display: grid; justify-items: center; gap: .2rem; }
+.btn.inactif { opacity: .5; pointer-events: none; }
+.vignettes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.vignettes img { max-height: 130px; border-radius: 10px; }
 .photo-apercu img { height: 56px; border-radius: 8px; border: 2px solid var(--bord); }
 .photo-apercu button { background: none; border: 0; color: #b4321f; font: 700 .9rem var(--titres); cursor: pointer; text-decoration: underline; }
 
@@ -186,6 +190,18 @@ textarea { resize: vertical; }
 .suite .erreur { margin: .7rem 0 0; }
 .outils-fin { display: flex; flex-wrap: wrap; gap: .8rem; }
 .ferme { font-size: 1.2rem; text-align: center; }
+
+/* Profil facultatif (fonctionnement de l'enfant) */
+.profil { border: 2px dashed var(--bord); border-radius: 16px; padding: .4rem 1.2rem 1rem; margin: 1.6rem 0 0; }
+.profil legend { font: 700 1.05rem var(--titres); padding: 0 .4rem; }
+.profil legend span { font-weight: 400; color: var(--encre-douce); }
+.profil .aide { margin-top: 0; }
+.profil-titre { font: 600 1rem var(--titres); margin: 1rem 0 .5rem; }
+.cases { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cases label { display: inline-flex; align-items: center; gap: .45rem; margin: 0; font: 600 .95rem var(--titres); background: var(--creme); border: 2px solid var(--bord); border-radius: 999px; padding: .4rem .9rem; cursor: pointer; }
+.cases label:has(input:checked) { background: var(--violet-pale); border-color: var(--violet); }
+.cases input { accent-color: var(--violet); margin: 0; }
+.profil .case { margin: 1.2rem 0 0; }
 
 /* ---------- Parents ---------- */
 .grille-parents { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.2rem; }
