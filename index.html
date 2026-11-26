@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cartable Magique · Les devoirs deviennent des missions</title>
-  <meta name="description" content="Cartable Magique transforme les devoirs du CP au collège en missions amusantes, selon la passion de l'enfant et sa façon d'apprendre (TDAH, dys, hypersensibilité…). À faire avec un parent. Gratuit.">
+  <meta name="description" content="Cartable Magique fait se passer les devoirs du CP au collège dans l'univers préféré de l'enfant (foot, espace, dinosaures…), avec des images, et s'adapte à sa façon d'apprendre. À faire avec un parent. Gratuit.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -39,22 +39,22 @@
         <div class="hero-texte">
           <p class="sur-titre">Du CP au collège · avec un parent · gratuit</p>
           <h1>Les devoirs deviennent des <span class="surligne">missions</span>.</h1>
-          <p class="chapo">Ton enfant dit ce qu'il aime (dinosaures, foot, Minecraft, magie…) et la machine transforme son devoir en aventure : astuces pour retenir, épreuves, indices et corrections cachées. Elle s'adapte aussi à sa façon d'apprendre&nbsp;: TDAH, dys, hypersensibilité…</p>
+          <p class="chapo">Ton enfant dit ce qu'il adore (foot, espace, dinosaures, K-pop…) et la machine fait se passer son devoir dans cet univers, avec une image pour planter le décor. Mêmes exercices, mêmes nombres, mêmes mots : seul l'habillage change. Elle s'adapte aussi à sa façon d'apprendre&nbsp;: TDAH, dys, TSA, HPI…</p>
           <div class="actions">
             <a class="btn" href="#mission">Commencer une mission</a>
             <a class="btn btn-clair" href="#exemple">Voir un exemple</a>
           </div>
-          <p class="note">La machine aide à réfléchir, elle ne fait pas le devoir à la place de l'enfant.</p>
+          <p class="note">La machine ne donne pas les réponses : elle change l'habillage du devoir, pas le travail.</p>
         </div>
         <div class="hero-carte" aria-hidden="true">
           <div class="mini-mission">
-            <p class="mini-titre">⛏️ Mission Minecraft : l'inventaire de Léa</p>
+            <img class="mini-image" src="assets/img/exemple-espace.jpg" alt="">
+            <p class="mini-titre">🚀 La mission de l'astronaute</p>
             <ul>
-              <li><span>🚀</span> Démarrage express</li>
-              <li><span>🧠</span> Kit mémoire : « Je donne, j'enlève ! »</li>
-              <li class="verrou"><span>🎮</span> Épreuve : 24 − 9 = …</li>
+              <li><span>⭐</span> Épreuve 1 : le stock de billes dans la fusée</li>
+              <li><span>⭐</span> Épreuve 2 : les mots de la mission</li>
             </ul>
-            <p class="mini-badge">🧩 Un coup de pouce si tu bloques, jamais la réponse</p>
+            <p class="mini-badge">🏆 Bravo, jeune astronaute&nbsp;!</p>
           </div>
           <span class="etoile e1">✦</span><span class="etoile e2">✦</span><span class="etoile e3">✦</span>
         </div>
@@ -75,7 +75,7 @@
           <li>
             <span class="num">2</span>
             <h3>On présente l'enfant</h3>
-            <p>Sa classe, ce qu'il adore et, si vous le souhaitez, ce qui l'aide (TDAH, dys, consignes courtes…). <strong>Pas de prénom</strong>, pas d'école.</p>
+            <p>Sa classe, son univers préféré et, si vous le souhaitez, sa façon d'apprendre (TDAH, dys, TSA, HPI…). <strong>Pas de prénom</strong>, pas d'école.</p>
           </li>
           <li>
             <span class="num">3</span>
@@ -85,11 +85,11 @@
           <li>
             <span class="num">4</span>
             <h3>L'enfant relève les épreuves</h3>
-            <p>Il essaie d'abord, utilise les indices s'il bloque, puis ouvre la correction. Il gagne un badge à la fin&nbsp;!</p>
+            <p>Son devoir se passe dans son univers, avec une image. Il fait les exercices un par un. Les réponses ne sont jamais données.</p>
           </li>
         </ol>
         <div class="astuce">
-          <p><strong>💬 On peut parler à la machine.</strong> Après la mission, écrivez-lui : « c'est trop dur », « encore des exercices », « explique autrement », « corrige ma réponse : … ». Elle adapte la suite.</p>
+          <p><strong>💬 On peut parler à la machine.</strong> Après la mission, écrivez-lui : « c'est trop dur », « explique autrement », « une autre image », « voici ma réponse, est-ce que c'est juste ? ». Elle adapte la suite.</p>
         </div>
       </div>
     </section>
@@ -98,7 +98,7 @@
     <section id="exemple" class="bloc bloc-teinte">
       <div class="wrap">
         <h2>Un exemple réel</h2>
-        <p class="intro">Un vrai devoir de CE2, pour un enfant fan de Minecraft qui a du mal à rester concentré. Voici ce que la machine a vraiment répondu, sans retouche : des consignes courtes, une seule chose à faire à la fois, et la réponse jamais donnée d'avance.</p>
+        <p class="intro">Un vrai devoir de CE2 (un problème et des mots à apprendre), pour un enfant dyslexique qui adore l'espace. Voici ce que la machine a vraiment répondu, sans retouche, image comprise : les mêmes nombres et les mêmes mots, une idée par ligne, et la réponse jamais donnée.</p>
         <div class="chat chat-exemple">
           <div class="bulle bulle-enfant"><p id="exemple-demande"></p></div>
           <div class="bulle bulle-machine">
@@ -141,22 +141,23 @@
             </optgroup>
           </select>
 
-          <label for="passion">Ce qu'il ou elle adore</label>
+          <label for="passion">Son univers préféré</label>
           <input id="passion" type="text" maxlength="120" placeholder="Par exemple : les dinosaures" required>
           <div class="puces" role="group" aria-label="Idées de passions">
             <button type="button" data-passion="les dinosaures">🦖 Dinosaures</button>
             <button type="button" data-passion="Minecraft">⛏️ Minecraft</button>
             <button type="button" data-passion="le foot">⚽ Foot</button>
-            <button type="button" data-passion="la magie">🪄 Magie</button>
+            <button type="button" data-passion="les sorciers et la magie">🪄 Sorciers</button>
             <button type="button" data-passion="l'espace">🚀 Espace</button>
             <button type="button" data-passion="les animaux">🐱 Animaux</button>
             <button type="button" data-passion="les mangas">📚 Mangas</button>
+            <button type="button" data-passion="la K-pop">🎤 K-pop</button>
             <button type="button" data-passion="la danse">💃 Danse</button>
           </div>
 
           <fieldset class="profil">
             <legend>Ce qui aide votre enfant <span>(facultatif)</span></legend>
-            <p class="aide">La machine adapte la mission : consignes découpées en petites étapes, moins de texte, univers plus sobre ou plus immersif.</p>
+            <p class="aide">La machine adapte la mission : un exercice à la fois, phrases courtes, moins d'écriture, plan annoncé, défi bonus…</p>
             <p class="profil-titre">Sa façon d'apprendre</p>
             <div class="cases" role="group" aria-label="Sa façon d'apprendre">
               <label><input type="checkbox" name="fonctionnement" value="TDAH ou difficultés d'attention"> TDAH / attention</label>
@@ -164,14 +165,12 @@
               <label><input type="checkbox" name="fonctionnement" value="dyspraxie"> Dyspraxie</label>
               <label><input type="checkbox" name="fonctionnement" value="dyscalculie"> Dyscalculie</label>
               <label><input type="checkbox" name="fonctionnement" value="hypersensibilité"> Hypersensibilité</label>
-              <label><input type="checkbox" name="fonctionnement" value="autisme (TSA)"> Autisme (TSA)</label>
-              <label><input type="checkbox" name="fonctionnement" value="haut potentiel"> Haut potentiel</label>
+              <label><input type="checkbox" name="fonctionnement" value="TSA (autisme)"> TSA (autisme)</label>
+              <label><input type="checkbox" name="fonctionnement" value="HPI (haut potentiel)"> HPI (haut potentiel)</label>
             </div>
             <p class="profil-titre">Ce qu'il ou elle préfère</p>
             <div class="cases" role="group" aria-label="Ses préférences">
               <label><input type="checkbox" name="preference" value="des consignes très courtes et directes"> Consignes très courtes</label>
-              <label><input type="radio" name="univers" value="un habillage sobre, sans trop d'histoire"> Univers sobre</label>
-              <label><input type="radio" name="univers" value="un univers très immersif"> Univers très immersif</label>
             </div>
             <label for="profil-autre">Autre chose à savoir</label>
             <input id="profil-autre" type="text" maxlength="200" placeholder="Par exemple : se fatigue vite à l'écrit, adore les défis chronométrés">
@@ -228,12 +227,16 @@
         <h2>Pour les parents</h2>
         <div class="grille-parents">
           <article>
-            <h3>🧠 Elle fait réfléchir</h3>
-            <p>La machine ne donne pas la réponse tout de suite. Elle propose des astuces, des indices, puis la correction, après l'essai de l'enfant.</p>
+            <h3>🎯 Le devoir, rien que le devoir</h3>
+            <p>Mêmes nombres, mêmes mots, mêmes consignes que la fiche de l'enseignant·e. Seul l'habillage change, et la réponse n'est jamais donnée.</p>
           </article>
           <article>
             <h3>🧩 Pour tous les cerveaux</h3>
-            <p>Consignes explicites, découpées en petites étapes, sans surcharge. Indiquez si votre enfant a un TDAH, un trouble dys ou une hypersensibilité : la machine s'adapte, sans jamais poser de diagnostic.</p>
+            <p>TDAH : un exercice à la fois et des pauses-mouvement. Dyslexie : phrases courtes, une idée par ligne. Dyspraxie : moins d'écriture. TSA : un plan annoncé, des mots simples et directs. La machine s'adapte, sans jamais poser de diagnostic.</p>
+          </article>
+          <article>
+            <h3>🎨 Des images originales</h3>
+            <p>1 ou 2 images par mission, créées pour planter le décor. Sans personnage ni logo officiel, sans texte, juste pour le plaisir des yeux.</p>
           </article>
           <article>
             <h3>🔒 Rien sur votre enfant</h3>
@@ -260,9 +263,9 @@
   </footer>
 
   <script src="assets/js/config.js?v=1"></script>
-  <script src="assets/js/exemple.js?v=3"></script>
+  <script src="assets/js/exemple.js?v=4"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=4"></script>
+  <script src="assets/js/app.js?v=5"></script>
 </body>
 </html>

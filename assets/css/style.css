@@ -88,6 +88,7 @@ h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; letter-spacing: -.02
 .note { font-size: .98rem; color: var(--encre-douce); }
 .hero-carte { position: relative; }
 .mini-mission { background: var(--blanc); border: 2px solid var(--bord); border-radius: var(--rayon); padding: 1.5rem; box-shadow: var(--ombre); transform: rotate(2deg); }
+.mini-image { display: block; width: 100%; border-radius: 14px; margin-bottom: 1rem; aspect-ratio: 16 / 9; object-fit: cover; }
 .mini-titre { font: 800 1.15rem var(--titres); margin-bottom: 1rem; }
 .mini-mission ul { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .55rem; }
 .mini-mission li { display: flex; gap: .7rem; align-items: center; background: var(--creme); border-radius: 12px; padding: .6rem .8rem; font-size: 1rem; }
@@ -141,6 +142,7 @@ h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; letter-spacing: -.02
 .mission details { margin: .6rem 0 1rem; background: var(--menthe-pale); border-radius: 12px; padding: .2rem 1rem; }
 .mission summary { cursor: pointer; font: 700 1rem var(--titres); color: #11634c; padding: .6rem 0; }
 .mission details[open] { padding-bottom: .6rem; }
+.mission img { display: block; width: 100%; height: auto; border-radius: 16px; margin: 1rem 0; background: var(--violet-pale); aspect-ratio: 16 / 9; object-fit: cover; }
 .mission code { background: var(--creme); padding: .1em .35em; border-radius: 6px; }
 .mission.repliee { max-height: 30rem; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
 .deplier { margin-top: 1rem; }

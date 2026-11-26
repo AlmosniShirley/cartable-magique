@@ -24,13 +24,24 @@
   var photos = { depart: [], suite: [] };       // listes de dataUrl (JPEG réduits)
 
   /* ---------- Affichage du markdown de la machine ---------- */
-  function rendre(markdown, el) {
+  function rendre(markdown, el, convId) {
     markdown = String(markdown || "").replace(/[ \t]*:cite\[[^\]]*\]/g, "");
     var html = window.marked ? window.marked.parse(markdown) : "";
     var safe = html && window.DOMPurify ? window.DOMPurify.sanitize(html) : "";
     if (safe) el.innerHTML = safe;
     else { var pre = document.createElement("pre"); pre.textContent = markdown; el.innerHTML = ""; el.appendChild(pre); }
     Array.prototype.forEach.call(el.querySelectorAll("a"), function (a) { a.target = "_blank"; a.rel = "noopener noreferrer"; });
+    // Images créées par la machine : référencées « fil_… » chez Dust, servies par le relais
+    Array.prototype.forEach.call(el.querySelectorAll("img"), function (img) {
+      var src = img.getAttribute("src") || "";
+      if (/^fil_[A-Za-z0-9]+$/.test(src)) {
+        if (!convId) { img.remove(); return; }
+        img.src = API + "/image?c=" + encodeURIComponent(convId) + "&f=" + encodeURIComponent(src);
+        img.loading = "lazy";
+        if (!img.alt || /\.(png|jpe?g|webp)$/i.test(img.alt)) img.alt = "Image de la mission";
+        img.onerror = function () { img.remove(); };
+      }
+    });
   }
 
   /* ---------- Exemple ---------- */
@@ -172,7 +183,7 @@
     var d = document.createElement("div"); d.className = "bulle bulle-machine" + (erreur ? " bulle-erreur" : "");
     var m = document.createElement("div"); m.className = "mission";
     if (erreur) { var p = document.createElement("p"); p.textContent = markdown; m.appendChild(p); }
-    else rendre(markdown, m);
+    else rendre(markdown, m, conversationId);
     d.appendChild(m);
     $("fil").appendChild(d);
     d.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -238,7 +249,7 @@
     if (preferences.length) profil.push("je préfère " + preferences.join(" et "));
     if (autre) profil.push("à savoir aussi : " + autre);
     montrerErreur("depart-erreur", "");
-    var texte = "Je suis en " + classe + ". J'adore " + passion + ". " +
+    var texte = "Je suis en " + classe + ". Mon univers préféré : " + passion + ". " +
       (profil.length ? "Infos de mon parent pour adapter la mission : " + profil.join(" ; ") + ". " : "") +
       (devoir ? "Mon devoir : " + devoir : (liste.length > 1 ? "Mon devoir est sur les " + liste.length + " photos." : "Mon devoir est sur la photo.")) +
       (devoir && photo ? (liste.length > 1 ? " (Il y a aussi " + liste.length + " photos de l'exercice.)" : " (Il y a aussi une photo de l'exercice.)") : "");
