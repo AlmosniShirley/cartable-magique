@@ -66,7 +66,16 @@ export default {
       new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8" } });
 
     if (request.method === "OPTIONS") return new Response(null, { status: originOk ? 204 : 403, headers: cors });
-    if (!originOk) return json({ error: "Origine non autorisée." }, 403);
+    // Les balises <img> n'envoient pas d'en-tête Origin : pour /image, on contrôle
+    // plutôt le Referer (s'il est présent). L'accès reste limité aux images citées
+    // dans la conversation demandée (identifiants impossibles à deviner).
+    const isImage = request.method === "GET" && new URL(request.url).pathname === "/image";
+    if (isImage && !originOk) {
+      let refOk = true;
+      const ref = request.headers.get("Referer");
+      if (ref) { try { refOk = allowed.includes(new URL(ref).origin); } catch { refOk = false; } }
+      if (!refOk) return json({ error: "Origine non autorisée." }, 403);
+    } else if (!originOk) return json({ error: "Origine non autorisée." }, 403);
     const missing = ["DUST_API_KEY", "DUST_WORKSPACE_ID", "DUST_AGENT_ID"].filter((k) => !String(env[k] || "").trim());
     if (missing.length) return json({ error: "Le relais n'est pas encore configuré.", manquant: missing }, 500);
 
@@ -199,7 +208,12 @@ export default {
         const messages = (data.conversation.content || []).map((v) => v[v.length - 1]).filter(Boolean);
         const last = messages[messages.length - 1];
         // Réponse à attendre : le dernier message doit être celui de l'agent
-        if (!last || last.type !== "agent_message" || last.status === "created") return json({ status: "running" });
+        if (!last || last.type !== "agent_message") return json({ status: "running" });
+        if (last.status === "created") {
+          // Texte déjà écrit par la machine (affiché en direct par la page)
+          const actions = (last.actions || []).map((a) => a.type || a.functionCallName || "").filter(Boolean);
+          return json({ status: "running", partial: last.content || "", actions });
+        }
         if (last.status === "succeeded") return json({ status: "done", content: last.content || "" });
         return json({ status: "error", error: "L'agent n'a pas pu répondre." });
       }

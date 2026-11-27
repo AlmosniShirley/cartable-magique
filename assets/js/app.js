@@ -224,7 +224,12 @@
         var e = new Error("La machine travaille encore sur ce long devoir. Votre mission n'est pas perdue : cliquez ci-dessous dans un petit moment pour la récupérer.");
         e.reprendre = true; throw e;
       }
-      ATTENTES.forEach(function (a) { if (n === a[0]) $("attente-texte").textContent = a[1]; });
+      // Étape réelle de la machine quand le relais la connaît, sinon messages minutés
+      var actions = (data.actions || []).join(" ");
+      var images = (actions.match(/generate_image/g) || []).length;
+      if (images) $("attente-texte").textContent = images > 1 ? "Elle dessine les images de ta mission… 🎨 (" + images + " images)" : "Elle dessine l'image de ta mission… 🎨";
+      else if (/enable/.test(actions)) $("attente-texte").textContent = "Elle prépare ses pinceaux et ses outils…";
+      else ATTENTES.forEach(function (a) { if (n === a[0]) $("attente-texte").textContent = a[1]; });
       return attendre(n + 1, 0);
     });
   }
