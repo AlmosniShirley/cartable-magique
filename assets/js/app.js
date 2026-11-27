@@ -21,8 +21,28 @@
     [130, "Encore un peu de patience, elle termine les dernières épreuves…"]
   ];
 
-  var code = sessionStorage.getItem("cm-code") || "";
+  var code = localStorage.getItem("cm-code") || sessionStorage.getItem("cm-code") || "";
   var conversationId = null;
+
+  /* ---------- Sauvegarde sur l'appareil : retrouver la mission si la page se ferme ----------
+     Texte seulement (pas les photos), 7 jours maximum, effacée par « Nouvelle mission ». */
+  var CLE = "dm-mission", DUREE = 7 * 24 * 3600 * 1000;
+  var sauvegarde = null;
+  function lireSauvegarde() {
+    try {
+      var s = JSON.parse(localStorage.getItem(CLE) || "null");
+      if (s && s.v === 1 && Date.now() - s.quand < DUREE) return s;
+    } catch (e) {}
+    localStorage.removeItem(CLE);
+    return null;
+  }
+  function ecrire() {
+    if (!sauvegarde) return;
+    sauvegarde.quand = Date.now();
+    sauvegarde.conversationId = conversationId;
+    try { localStorage.setItem(CLE, JSON.stringify(sauvegarde)); } catch (e) {}
+  }
+  function effacerSauvegarde() { sauvegarde = null; localStorage.removeItem(CLE); }
   var MAX_PHOTOS = 5;
   var photos = { depart: [], suite: [] };       // listes de dataUrl (JPEG réduits)
 
@@ -67,7 +87,7 @@
     }).join("");
   }
 
-  function rendre(markdown, el, convId) {
+  function rendre(markdown, el, convId, etat) {
     markdown = String(markdown || "").replace(/[ \t]*:cite\[[^\]]*\]/g, "");
     markdown = formules(markdown);
     var html = window.marked ? window.marked.parse(markdown) : "";
@@ -76,7 +96,7 @@
     else { var pre = document.createElement("pre"); pre.textContent = markdown; el.innerHTML = ""; el.appendChild(pre); }
     Array.prototype.forEach.call(el.querySelectorAll("a"), function (a) { a.target = "_blank"; a.rel = "noopener noreferrer"; });
     rangerPourAdulte(el);
-    brancherSurprises(el);
+    brancherSurprises(el, etat);
     // Images créées par la machine : référencées « fil_… » chez Dust, servies par le relais
     Array.prototype.forEach.call(el.querySelectorAll("img"), function (img) {
       var src = img.getAttribute("src") || "";
@@ -178,8 +198,9 @@
     };
   }
 
-  function brancherSurprises(el) {
-    var phrase = tireur(phrasesPour(el));
+  function brancherSurprises(el, etat) {
+    var phrase = tireur(phrasesPour(el)), numero = 0;
+    etat = etat || null;
     var univers = emojisDe(el.textContent);
 
     // 1. Chaque « 🎁 Récompense : … » devient un bouton à ouvrir après l'épreuve
@@ -216,12 +237,18 @@
       revele.appendChild(drole);
       boite.appendChild(bouton);
       boite.appendChild(revele);
-      bouton.addEventListener("click", function () {
+      var rang = numero++;
+      var ouvrirRecompense = function (anime) {
         bouton.hidden = true;
         drole.textContent = phrase();
         revele.hidden = false;
-        pluie(revele, emojisDe(contenu.textContent).concat(univers));
+        if (anime) pluie(revele, emojisDe(contenu.textContent).concat(univers));
+      };
+      bouton.addEventListener("click", function () {
+        ouvrirRecompense(true);
+        if (etat && etat.ouverts.indexOf(rang) < 0) { etat.ouverts.push(rang); ecrire(); }
       });
+      if (etat && etat.ouverts.indexOf(rang) >= 0) ouvrirRecompense(false);
       if (n.tagName === "LI") { n.innerHTML = ""; n.appendChild(boite); } else n.replaceWith(boite);
     });
 
@@ -248,13 +275,18 @@
     var droleTresor = document.createElement("p");
     droleTresor.className = "tresor-phrase";
     cache.insertBefore(droleTresor, cache.firstChild);
-    coffre.addEventListener("click", function () {
+    var ouvrirTresor = function (anime) {
       coffre.hidden = true;
       droleTresor.textContent = "🎉 Mission accomplie ! " + phrase();
       cache.hidden = false;
-      pluie(enfants[idx], univers.concat(["🏆", "💎", "👑"]));
+      if (anime) pluie(enfants[idx], univers.concat(["🏆", "💎", "👑"]));
       Array.prototype.forEach.call(cache.querySelectorAll("img"), function (im) { im.loading = "eager"; });
+    };
+    coffre.addEventListener("click", function () {
+      ouvrirTresor(true);
+      if (etat && !etat.tresor) { etat.tresor = true; ecrire(); }
     });
+    if (etat && etat.tresor) ouvrirTresor(false);
   }
 
   /* ---------- Exemple ---------- */
@@ -286,6 +318,7 @@
   /* ---------- Étape 1 : le parent ouvre la porte magique ---------- */
   function ouvrir() {
     $("porte").hidden = true;
+    if (!$("salle").hidden) return; // mission retrouvée : on reste dessus
     $("depart").hidden = false;
   }
 
@@ -304,7 +337,7 @@
       throw err;
     }).then(function () {
       code = saisie;
-      sessionStorage.setItem("cm-code", code);
+      localStorage.setItem("cm-code", code);
       ouvrir();
       $("classe").focus();
     }).catch(function (err) {
@@ -381,9 +414,14 @@
   });
 
   /* ---------- Fil de la conversation ---------- */
-  function bulleEnfant(texte, liste) {
+  function bulleEnfant(texte, liste, nbPhotos) {
     var d = document.createElement("div"); d.className = "bulle bulle-enfant";
     var p = document.createElement("p"); p.textContent = texte; d.appendChild(p);
+    if (nbPhotos && !(liste && liste.length)) {
+      var n = document.createElement("p"); n.className = "photos-envoyees";
+      n.textContent = nbPhotos > 1 ? "📷 " + nbPhotos + " photos envoyées" : "📷 1 photo envoyée";
+      d.appendChild(n);
+    }
     if (liste && liste.length) {
       var g = document.createElement("div"); g.className = "vignettes";
       liste.forEach(function (dataUrl, i) { var im = document.createElement("img"); im.src = dataUrl; im.alt = "Photo " + (i + 1) + " envoyée"; g.appendChild(im); });
@@ -393,7 +431,7 @@
     d.scrollIntoView({ behavior: "smooth", block: "end" });
   }
 
-  function bulleMachine(markdown, erreur, reprendre) {
+  function bulleMachine(markdown, erreur, reprendre, etat) {
     var d = document.createElement("div"); d.className = "bulle bulle-machine" + (erreur ? " bulle-erreur" : "");
     var m = document.createElement("div"); m.className = "mission";
     if (erreur) {
@@ -405,7 +443,7 @@
         m.appendChild(b);
       }
     }
-    else rendre(markdown, m, conversationId);
+    else rendre(markdown, m, conversationId, etat);
     d.appendChild(m);
     $("fil").appendChild(d);
     d.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -445,25 +483,41 @@
     });
   }
 
+  function recevoir(contenu) {
+    var etat = { ouverts: [], tresor: false };
+    if (sauvegarde) { sauvegarde.fil.push({ qui: "machine", md: contenu, etat: etat }); sauvegarde.enCours = false; ecrire(); }
+    bulleMachine(contenu, false, null, etat);
+  }
+
   function patienter() {
     occupe(true);
-    return attendre(0).then(function (contenu) { bulleMachine(contenu); }).catch(signaler).then(function () { occupe(false); });
+    return attendre(0).then(recevoir).catch(signaler).then(function () { occupe(false); });
   }
 
   function signaler(err) {
-    if (err.status === 401) { sessionStorage.removeItem("cm-code"); bulleMachine("Le code d'accès ne fonctionne plus. Rechargez la page et entrez un nouveau code.", true); }
+    if (err.status === 401) { localStorage.removeItem("cm-code"); sessionStorage.removeItem("cm-code"); bulleMachine("Le code d'accès ne fonctionne plus. Rechargez la page et entrez un nouveau code.", true); }
     else bulleMachine(err.message, true, err.reprendre && conversationId ? patienter : null);
   }
 
   function envoyer(chemin, corps, texte, liste) {
     bulleEnfant(texte, liste);
+    if (!sauvegarde) sauvegarde = { v: 1, univers: contexte.univers, fil: [] };
+    sauvegarde.fil.push({ qui: "enfant", texte: texte, photos: (liste || []).length });
+    sauvegarde.enCours = true; ecrire();
     occupe(true);
     return api(chemin, corps).then(function (data) {
-      if (data.conversationId) conversationId = data.conversationId;
+      if (data.conversationId) { conversationId = data.conversationId; ecrire(); }
       return attendre(0);
-    }).then(function (contenu) {
-      bulleMachine(contenu);
-    }).catch(signaler).then(function () { occupe(false); });
+    }).then(recevoir).catch(function (err) {
+      // Le message n'est jamais parti : on ne le garde pas comme « en cours »
+      if (sauvegarde && !conversationId) effacerSauvegarde();
+      else if (sauvegarde && !err.reprendre) {
+        sauvegarde.enCours = false;
+        if (sauvegarde.fil.length && sauvegarde.fil[sauvegarde.fil.length - 1].qui === "enfant") sauvegarde.fil.pop();
+        ecrire();
+      }
+      signaler(err);
+    }).then(function () { occupe(false); });
   }
 
   /* ---------- Étapes 2 et 3 : lancer la mission ---------- */
@@ -503,6 +557,9 @@
     $("depart").hidden = true;
     $("salle").hidden = false;
     $("fil").innerHTML = "";
+    effacerSauvegarde();
+    conversationId = null;
+    try { localStorage.setItem("dm-profil", JSON.stringify({ prenom: $("prenom").value, classe: classe, passion: passion })); } catch (err) {}
     envoyer("/start", corps, texte, liste);
     viderDepart();
   });
@@ -528,6 +585,7 @@
   $("imprimer").addEventListener("click", function () { window.print(); });
   $("nouvelle").addEventListener("click", function () {
     conversationId = null;
+    effacerSauvegarde();
     $("fil").innerHTML = "";
     $("salle").hidden = true;
     $("depart").hidden = false;
@@ -539,4 +597,34 @@
   /* ---------- Démarrage ---------- */
   if (!API) { $("porte").hidden = true; $("ferme").hidden = false; return; }
   if (code) { $("code").value = code; $("accord").checked = false; }
+
+  // Profil de la dernière mission (prénom, classe, univers) pré-rempli
+  try {
+    var pr = JSON.parse(localStorage.getItem("dm-profil") || "null");
+    if (pr) { $("prenom").value = pr.prenom || ""; $("classe").value = pr.classe || ""; $("passion").value = pr.passion || ""; }
+  } catch (e) {}
+
+  // Mission retrouvée après une fermeture ou un rechargement de la page
+  sauvegarde = lireSauvegarde();
+  if (sauvegarde && sauvegarde.fil.length) {
+    conversationId = sauvegarde.conversationId || null;
+    contexte.univers = sauvegarde.univers || "";
+    if (code) { $("porte").hidden = true; }
+    $("depart").hidden = true;
+    $("salle").hidden = false;
+    $("fil").innerHTML = "";
+    var info = document.createElement("p");
+    info.className = "retrouvee";
+    info.textContent = "✨ Mission retrouvée ! Tu peux la reprendre là où tu l'avais laissée.";
+    $("fil").appendChild(info);
+    sauvegarde.fil.forEach(function (b) {
+      if (b.qui === "enfant") bulleEnfant(b.texte, null, b.photos);
+      else { b.etat = b.etat || { ouverts: [], tresor: false }; bulleMachine(b.md, false, null, b.etat); }
+    });
+    if (sauvegarde.enCours) {
+      if (conversationId) patienter();
+      else { sauvegarde.enCours = false; ecrire(); bulleMachine("La mission n'avait pas eu le temps de partir. Cliquez sur « Nouvelle mission » pour la relancer.", true); }
+    }
+    setTimeout(function () { $("mission").scrollIntoView({ block: "start" }); }, 50);
+  }
 })();
