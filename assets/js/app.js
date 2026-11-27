@@ -89,6 +89,8 @@
 
   function rendre(markdown, el, convId, etat) {
     markdown = String(markdown || "").replace(/[ \t]*:cite\[[^\]]*\]/g, "");
+    // Fichiers ou contenus interactifs de Dust (:preview_file{…}) : illisibles ici, on les retire
+    markdown = markdown.replace(/[ \t]*:[a-z_]+\{[^}\n]*\}/gi, "");
     markdown = formules(markdown);
     var html = window.marked ? window.marked.parse(markdown) : "";
     var safe = html && window.DOMPurify ? window.DOMPurify.sanitize(html) : "";
