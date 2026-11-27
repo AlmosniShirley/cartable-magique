@@ -483,10 +483,24 @@
     });
   }
 
+  var PLACEHOLDER = $("reponse").placeholder;
+  // Bouton « Vas-y ! » : visible juste après le message d'installation (1er message de la machine)
+  function majVasy() {
+    var f = sauvegarde ? sauvegarde.fil : [];
+    var installation = f.length === 2 && f[1].qui === "machine" && !sauvegarde.enCours;
+    $("vas-y").hidden = !installation;
+    // La case de réponse dit clairement quoi écrire
+    var lab = $("reponse-label");
+    lab.className = installation ? "reponse-label-visible" : "visuel-masque";
+    lab.textContent = installation ? "✍️ Tape « vas\u2011y » ici pour lancer la mission :" : "Ta réponse à la machine";
+    $("reponse").placeholder = installation ? "vas-y" : PLACEHOLDER;
+  }
+
   function recevoir(contenu) {
     var etat = { ouverts: [], tresor: false };
     if (sauvegarde) { sauvegarde.fil.push({ qui: "machine", md: contenu, etat: etat }); sauvegarde.enCours = false; ecrire(); }
     bulleMachine(contenu, false, null, etat);
+    majVasy();
   }
 
   function patienter() {
@@ -504,6 +518,7 @@
     if (!sauvegarde) sauvegarde = { v: 1, univers: contexte.univers, fil: [] };
     sauvegarde.fil.push({ qui: "enfant", texte: texte, photos: (liste || []).length });
     sauvegarde.enCours = true; ecrire();
+    majVasy();
     occupe(true);
     return api(chemin, corps).then(function (data) {
       if (data.conversationId) { conversationId = data.conversationId; ecrire(); }
@@ -582,10 +597,16 @@
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("suite").requestSubmit(); }
   });
 
+  $("btn-vas-y").addEventListener("click", function () {
+    $("reponse").value = "vas-y";
+    $("suite").requestSubmit();
+  });
+
   $("imprimer").addEventListener("click", function () { window.print(); });
   $("nouvelle").addEventListener("click", function () {
     conversationId = null;
     effacerSauvegarde();
+    majVasy();
     $("fil").innerHTML = "";
     $("salle").hidden = true;
     $("depart").hidden = false;
@@ -625,6 +646,7 @@
       if (conversationId) patienter();
       else { sauvegarde.enCours = false; ecrire(); bulleMachine("La mission n'avait pas eu le temps de partir. Cliquez sur « Nouvelle mission » pour la relancer.", true); }
     }
+    majVasy();
     setTimeout(function () { $("mission").scrollIntoView({ block: "start" }); }, 50);
   }
 })();

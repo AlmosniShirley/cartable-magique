@@ -230,6 +230,15 @@ textarea { resize: vertical; }
 .site-footer a { color: #fff; }
 
 /* ---------- Impression : seulement la mission ---------- */
+/* Bouton « Vas-y ! » après le message d'installation */
+.vas-y { margin: 0 0 1rem; padding: 1.1rem 1.2rem; border-radius: 16px; background: var(--soleil-pale); border: 3px solid var(--soleil); }
+.vas-y-titre { margin: 0 0 .6rem; font: 800 1.25rem/1.3 var(--titres); color: var(--violet-fonce); }
+.vas-y ol { margin: 0 0 1rem; padding-left: 1.3rem; }
+.vas-y li { margin: .3rem 0; }
+.vas-y .btn { width: 100%; justify-content: center; font-size: 1.35rem; padding: 1rem; }
+.vas-y-sinon { margin: .8rem 0 0; font-size: .92rem; color: var(--encre-douce); }
+.reponse-label-visible { display: block; margin: 0 0 .4rem; font: 700 1.05rem var(--titres); color: var(--violet-fonce); }
+
 /* Mission retrouvée après fermeture de la page */
 .retrouvee { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 14px; background: var(--menthe-pale); color: #0f6b51; font-weight: 700; text-align: center; }
 .photos-envoyees { margin: .4rem 0 0; font-size: .9rem; opacity: .9; }

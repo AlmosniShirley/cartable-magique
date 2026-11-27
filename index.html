@@ -6,7 +6,7 @@
   <title>Les Devoirs Magiques · Les devoirs deviennent des missions</title>
   <meta name="description" content="Les Devoirs Magiques font se passer les devoirs du CP au collège dans l'univers préféré de l'enfant (foot, espace, dinosaures…), avec des images, et s'adapte à sa façon d'apprendre. À faire avec un parent. Gratuit.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=11">
+  <link rel="stylesheet" href="assets/css/style.css?v=13">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -87,10 +87,11 @@
           <li>
             <span class="num">4</span>
             <h3>L'enfant relève les épreuves</h3>
-            <p>Un compagnon le guide d'épreuve en épreuve, avec une récompense à chaque fois, puis le trésor final et sa «&nbsp;technique secrète&nbsp;» à garder. Pour vous, en bas&nbsp;: les réponses et un conseil d'inspiration orthopédagogique, dans une note repliée. Comptez 1 à 2 minutes, le temps de dessiner les images.</p>
+            <p>La machine envoie d'abord un <strong>message d'installation</strong>&nbsp;: vérifiez-le, puis tapez <strong>«&nbsp;vas&#8209;y&nbsp;»</strong> (ou touchez le bouton 🚀) pour lancer la mission. Ensuite, un compagnon le guide d'épreuve en épreuve, avec une récompense à chaque fois, puis le trésor final et sa «&nbsp;technique secrète&nbsp;» à garder. Pour vous, en bas&nbsp;: les réponses et un conseil d'inspiration orthopédagogique, dans une note repliée. Comptez 1 à 2 minutes, le temps de dessiner les images.</p>
           </li>
         </ol>
         <div class="astuce">
+          <p><strong>🚀 Pour lancer la mission, tapez «&nbsp;vas&#8209;y&nbsp;».</strong> La machine répond d'abord par un message d'installation (ce qu'elle a compris du devoir, l'univers, le compagnon…). Si tout est bon, tapez «&nbsp;vas&#8209;y&nbsp;» ou touchez le bouton «&nbsp;Vas-y&nbsp;!&nbsp;». Sinon, corrigez-la simplement.</p>
           <p><strong>💬 On peut parler à la machine.</strong> Après la mission, écrivez-lui : « c'est trop dur », « explique autrement », « une autre image », « voici ma réponse, est-ce que c'est juste ? ». Elle adapte la suite.</p>
         </div>
       </div>
@@ -100,7 +101,7 @@
     <section id="exemple" class="bloc bloc-teinte">
       <div class="wrap">
         <h2>Un exemple réel</h2>
-        <p class="intro">Un vrai devoir de CE2 (un problème et des mots à apprendre), pour un enfant imaginaire, «&nbsp;Noa&nbsp;», dyslexique, qui adore l'espace. Voici ce que la machine a vraiment répondu, sans retouche, images comprises&nbsp;: les mêmes nombres et les mêmes mots, un compagnon, des récompenses, une technique secrète, et les réponses rangées tout en bas, dans la note repliée pour l'adulte.</p>
+        <p class="intro">Un vrai devoir de CE2 (un problème et des mots à apprendre), pour un enfant imaginaire, «&nbsp;Noa&nbsp;», dyslexique, qui adore l'espace. Voici ce que la machine a vraiment répondu, sans retouche, images comprises&nbsp;: les mêmes nombres et les mêmes mots, un compagnon, des récompenses, une technique secrète, et les réponses rangées tout en bas, dans la note repliée pour l'adulte. (Ici, on voit directement la mission&nbsp;: en vrai, la machine envoie d'abord un message d'installation, et on tape «&nbsp;vas&#8209;y&nbsp;».)</p>
         <div class="chat chat-exemple">
           <div class="bulle bulle-enfant"><p id="exemple-demande"></p></div>
           <div class="bulle bulle-machine">
@@ -208,7 +209,16 @@
             <span id="attente-texte">La machine lit le devoir… (environ 30 secondes à 1 minute)</span>
           </div>
           <form id="suite" class="suite" novalidate>
-            <label for="reponse" class="visuel-masque">Ta réponse à la machine</label>
+            <div class="vas-y" id="vas-y" hidden>
+              <p class="vas-y-titre">🚀 Dernière étape&nbsp;: lancer la mission&nbsp;!</p>
+              <ol>
+                <li>Lisez le message de la machine juste au-dessus.</li>
+                <li>Tout est bon&nbsp;? <strong>Tapez «&nbsp;vas&#8209;y&nbsp;»</strong> dans la case ci-dessous et touchez «&nbsp;Envoyer&nbsp;».<br>Ou plus simple&nbsp;: touchez ce gros bouton 👇</li>
+              </ol>
+              <button type="button" class="btn" id="btn-vas-y">🚀 Vas-y&nbsp;!</button>
+              <p class="vas-y-sinon">Quelque chose ne va pas&nbsp;? Écrivez plutôt ce qu'il faut corriger.</p>
+            </div>
+            <label for="reponse" id="reponse-label" class="visuel-masque">Ta réponse à la machine</label>
             <textarea id="reponse" rows="2" maxlength="3500" placeholder="Écris à la machine : « c'est trop dur », « voici ma réponse, est-ce juste ? »"></textarea>
             <div class="suite-actions">
               <input id="photo-suite" class="photo-input" type="file" accept="image/*" multiple>
@@ -274,6 +284,6 @@
   <script src="assets/js/phrases.js?v=1"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=16"></script>
+  <script src="assets/js/app.js?v=18"></script>
 </body>
 </html>
