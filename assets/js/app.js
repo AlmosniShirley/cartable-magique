@@ -34,6 +34,10 @@
     if (safe) el.innerHTML = safe;
     else { var pre = document.createElement("pre"); pre.textContent = markdown; el.innerHTML = ""; el.appendChild(pre); }
     Array.prototype.forEach.call(el.querySelectorAll("a"), function (a) { a.target = "_blank"; a.rel = "noopener noreferrer"; });
+    // Filet de sécurité : aucun bloc dépliable de réponses ou de corrections
+    Array.prototype.forEach.call(el.querySelectorAll("details"), function (d) {
+      if (/r[ée]ponse|correction|r[ée]sultat|solution|adulte/i.test(d.textContent)) d.remove();
+    });
     // Images créées par la machine : référencées « fil_… » chez Dust, servies par le relais
     Array.prototype.forEach.call(el.querySelectorAll("img"), function (img) {
       var src = img.getAttribute("src") || "";
