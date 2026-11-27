@@ -107,3 +107,17 @@ window.PHRASES_GENERALES = [
   "Une épreuve de plus dans ta collection de victoires ! 🏅",
   "Clap clap clap ! Ça, c'était du sérieux ! 👏"
 ];
+
+/* Phrases gentilles 💛 : elles valorisent l'effort et la stratégie (en alternance avec les drôles). */
+window.PHRASES_GENTILLES = [
+  "Tu n'as pas lâché, même quand c'était dur : ça, c'est un vrai pouvoir !",
+  "Tu as pris ton temps pour bien faire. C'est comme ça qu'on devient fort !",
+  "Ton cerveau a travaillé dur : il a bien gagné une petite pause.",
+  "Tu as utilisé ta technique secrète : bravo, c'est la bonne méthode !",
+  "Chaque essai te fait grandir, même ceux qui ne marchent pas du premier coup.",
+  "Tu as tenu jusqu'au bout de l'épreuve. Quelle fierté !",
+  "Tu as cherché, tu as réfléchi, tu as avancé : bravo pour tes efforts !",
+  "Tu progresses un peu plus à chaque épreuve. Continue comme ça !",
+  "Quelle belle concentration ! Ça demande beaucoup de courage.",
+  "Une épreuve de plus de terminée : ton travail compte, et il se voit !"
+];

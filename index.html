@@ -6,7 +6,7 @@
   <title>Les Devoirs Magiques · Les devoirs deviennent des missions</title>
   <meta name="description" content="Les Devoirs Magiques font se passer les devoirs du CP au collège dans l'univers préféré de l'enfant (foot, espace, dinosaures…), avec des images, et s'adapte à sa façon d'apprendre. À faire avec un parent. Gratuit.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=13">
+  <link rel="stylesheet" href="assets/css/style.css?v=14">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -87,11 +87,12 @@
           <li>
             <span class="num">4</span>
             <h3>L'enfant relève les épreuves</h3>
-            <p>La machine envoie d'abord un <strong>message d'installation</strong>&nbsp;: vérifiez-le, puis tapez <strong>«&nbsp;vas&#8209;y&nbsp;»</strong> (ou touchez le bouton 🚀) pour lancer la mission. Ensuite, un compagnon le guide d'épreuve en épreuve, avec une récompense à chaque fois, puis le trésor final et sa «&nbsp;technique secrète&nbsp;» à garder. Pour vous, en bas&nbsp;: les réponses et un conseil d'inspiration orthopédagogique, dans une note repliée. Comptez 1 à 2 minutes, le temps de dessiner les images.</p>
+            <p>La machine envoie d'abord un <strong>rituel de préparation</strong> (le coin de travail, le temps, un petit mot pour vous)&nbsp;: lisez-le ensemble, puis répondez <strong>«&nbsp;Je suis prêt&nbsp;!&nbsp;»</strong> (ou touchez le bouton 🚀) pour lancer la mission. Ensuite, un compagnon le guide d'épreuve en épreuve, avec une récompense à chaque fois, puis le trésor final et sa «&nbsp;technique secrète&nbsp;» à garder. Pour vous, en bas&nbsp;: les réponses et un conseil d'inspiration orthopédagogique, dans une note repliée. Comptez 1 à 2 minutes, le temps de dessiner les images.</p>
           </li>
         </ol>
         <div class="astuce">
-          <p><strong>🚀 Pour lancer la mission, tapez «&nbsp;vas&#8209;y&nbsp;».</strong> La machine répond d'abord par un message d'installation (ce qu'elle a compris du devoir, l'univers, le compagnon…). Si tout est bon, tapez «&nbsp;vas&#8209;y&nbsp;» ou touchez le bouton «&nbsp;Vas-y&nbsp;!&nbsp;». Sinon, corrigez-la simplement.</p>
+          <p><strong>🚀 Pour lancer la mission, répondez «&nbsp;Je suis prêt&nbsp;!&nbsp;»</strong> La machine commence par un rituel de préparation&nbsp;: préparer son coin de travail, le temps prévu, une respiration magique et un petit mot pour vous. Quand tout est prêt, tapez «&nbsp;Je suis prêt&nbsp;!&nbsp;» (ou «&nbsp;Je suis prête&nbsp;!&nbsp;») ou touchez le gros bouton 🚀.</p>
+          <p><strong>🔊 La voix magique.</strong> À chaque récompense ouverte, une phrase gentille ou drôle s'affiche et est lue à voix haute. Un bouton permet de couper le son à tout moment.</p>
           <p><strong>💬 On peut parler à la machine.</strong> Après la mission, écrivez-lui : « c'est trop dur », « explique autrement », « une autre image », « voici ma réponse, est-ce que c'est juste ? ». Elle adapte la suite.</p>
         </div>
       </div>
@@ -101,10 +102,11 @@
     <section id="exemple" class="bloc bloc-teinte">
       <div class="wrap">
         <h2>Un exemple réel</h2>
-        <p class="intro">Un vrai devoir de CE2 (un problème et des mots à apprendre), pour un enfant imaginaire, «&nbsp;Noa&nbsp;», dyslexique, qui adore l'espace. Voici ce que la machine a vraiment répondu, sans retouche, images comprises&nbsp;: les mêmes nombres et les mêmes mots, un compagnon, des récompenses, une technique secrète, et les réponses rangées tout en bas, dans la note repliée pour l'adulte. (Ici, on voit directement la mission&nbsp;: en vrai, la machine envoie d'abord un message d'installation, et on tape «&nbsp;vas&#8209;y&nbsp;».)</p>
+        <p class="intro">Un vrai devoir de CE2 (un problème et des mots à apprendre), pour un enfant imaginaire, «&nbsp;Noa&nbsp;», dyslexique, qui adore l'espace. Voici ce que la machine a vraiment répondu, sans retouche, images comprises&nbsp;: les mêmes nombres et les mêmes mots, un compagnon, des récompenses, une technique secrète, et les réponses rangées tout en bas, dans la note repliée pour l'adulte. (Ici, on voit directement la mission&nbsp;: en vrai, la machine envoie d'abord un rituel de préparation, et on répond «&nbsp;Je suis prêt&nbsp;!&nbsp;».)</p>
         <div class="chat chat-exemple">
           <div class="bulle bulle-enfant"><p id="exemple-demande"></p></div>
           <div class="bulle bulle-machine">
+            <p class="barre-son"><button type="button" class="interrupteur-son" aria-pressed="true">🔊 Voix magique&nbsp;: activée</button></p>
             <div class="mission" id="exemple-mission"></div>
           </div>
         </div>
@@ -203,6 +205,7 @@
 
         <!-- Étape 4 : la conversation -->
         <div id="salle" hidden>
+          <p class="barre-son"><button type="button" class="interrupteur-son" aria-pressed="true">🔊 Voix magique&nbsp;: activée</button></p>
           <div class="chat" id="fil" aria-live="polite"></div>
           <div class="attente" id="attente" hidden>
             <span class="etoiles" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span>
@@ -212,10 +215,10 @@
             <div class="vas-y" id="vas-y" hidden>
               <p class="vas-y-titre">🚀 Dernière étape&nbsp;: lancer la mission&nbsp;!</p>
               <ol>
-                <li>Lisez le message de la machine juste au-dessus.</li>
-                <li>Tout est bon&nbsp;? <strong>Tapez «&nbsp;vas&#8209;y&nbsp;»</strong> dans la case ci-dessous et touchez «&nbsp;Envoyer&nbsp;».<br>Ou plus simple&nbsp;: touchez ce gros bouton 👇</li>
+                <li>Lisez ensemble le rituel de préparation juste au-dessus, et préparez le coin de travail.</li>
+                <li>Prêt&nbsp;? <strong>Tapez «&nbsp;Je suis prêt&nbsp;!&nbsp;»</strong> dans la case ci-dessous et touchez «&nbsp;Envoyer&nbsp;».<br>Ou plus simple&nbsp;: touchez ce gros bouton 👇</li>
               </ol>
-              <button type="button" class="btn" id="btn-vas-y">🚀 Vas-y&nbsp;!</button>
+              <button type="button" class="btn" id="btn-vas-y">🚀 Je suis prêt(e)&nbsp;!</button>
               <p class="vas-y-sinon">Quelque chose ne va pas&nbsp;? Écrivez plutôt ce qu'il faut corriger.</p>
             </div>
             <label for="reponse" id="reponse-label" class="visuel-masque">Ta réponse à la machine</label>
@@ -281,9 +284,9 @@
 
   <script src="assets/js/config.js?v=1"></script>
   <script src="assets/js/exemple.js?v=5"></script>
-  <script src="assets/js/phrases.js?v=1"></script>
+  <script src="assets/js/phrases.js?v=2"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=19"></script>
+  <script src="assets/js/app.js?v=20"></script>
 </body>
 </html>

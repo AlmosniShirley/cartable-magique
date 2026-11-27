@@ -239,6 +239,16 @@ textarea { resize: vertical; }
 .vas-y-sinon { margin: .8rem 0 0; font-size: .92rem; color: var(--encre-douce); }
 .reponse-label-visible { display: block; margin: 0 0 .4rem; font: 700 1.05rem var(--titres); color: var(--violet-fonce); }
 
+/* Voix magique */
+.barre-son { margin: 0 0 .8rem; text-align: right; }
+.interrupteur-son, .btn-reecouter { cursor: pointer; font: 700 .9rem var(--titres); border-radius: 999px; padding: .45rem .9rem; border: 2px solid var(--bord); background: var(--blanc); color: var(--violet-fonce); }
+.interrupteur-son[aria-pressed="false"] { color: var(--encre-douce); background: var(--creme-2); }
+.btn-reecouter { margin-top: .5rem; font-size: .85rem; padding: .3rem .8rem; }
+.btn-tresor.verrouille { background: #b9b2d6; box-shadow: 0 5px 0 #8f88b0; cursor: not-allowed; }
+.btn-tresor.verrouille .coffre { animation: none; }
+.portail-bonus { padding: .8rem 1rem; border-radius: 14px; background: var(--violet-pale); border: 2px dashed var(--violet); }
+.case { cursor: pointer; font-size: 1.15em; line-height: 1; display: inline-block; min-width: 1.4em; user-select: none; vertical-align: -.1em; }
+
 /* Mission retrouvée après fermeture de la page */
 .retrouvee { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 14px; background: var(--menthe-pale); color: #0f6b51; font-weight: 700; text-align: center; }
 .photos-envoyees { margin: .4rem 0 0; font-size: .9rem; opacity: .9; }

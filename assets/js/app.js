@@ -92,6 +92,8 @@
     // Fichiers ou contenus interactifs de Dust (:preview_file{…}) : illisibles ici, on les retire
     markdown = markdown.replace(/[ \t]*:[a-z_]+\{[^}\n]*\}/gi, "");
     markdown = formules(markdown);
+    // Cases à cocher du rituel (☐) : cochables d'un toucher
+    markdown = markdown.replace(/☐/g, "<span class=\"case\" role=\"checkbox\" aria-checked=\"false\" tabindex=\"0\">☐</span>");
     var html = window.marked ? window.marked.parse(markdown) : "";
     var safe = html && window.DOMPurify ? window.DOMPurify.sanitize(html) : "";
     if (safe) el.innerHTML = safe;
@@ -99,6 +101,15 @@
     Array.prototype.forEach.call(el.querySelectorAll("a"), function (a) { a.target = "_blank"; a.rel = "noopener noreferrer"; });
     rangerPourAdulte(el);
     brancherSurprises(el, etat);
+    Array.prototype.forEach.call(el.querySelectorAll(".case"), function (c) {
+      var basculer = function () {
+        var coche = c.getAttribute("aria-checked") !== "true";
+        c.setAttribute("aria-checked", String(coche));
+        c.textContent = coche ? "✅" : "☐";
+      };
+      c.addEventListener("click", basculer);
+      c.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); basculer(); } });
+    });
     // Images créées par la machine : référencées « fil_… » chez Dust, servies par le relais
     Array.prototype.forEach.call(el.querySelectorAll("img"), function (img) {
       var src = img.getAttribute("src") || "";
@@ -145,6 +156,50 @@
     el.appendChild(boite);
   }
 
+  /* ---------- Voix magique (synthèse vocale du navigateur, rien n'est envoyé) ---------- */
+  var synthese = window.speechSynthesis || null, voixFr = null, voixChargees = false;
+  var sonActif = localStorage.getItem("dm-son") !== "off";
+  function chargerVoix() {
+    if (!synthese) return;
+    var vs = synthese.getVoices();
+    if (!vs.length) return;
+    voixChargees = true;
+    var fr = vs.filter(function (v) { return /^fr/i.test(v.lang); });
+    voixFr = fr.filter(function (v) { return /fr[-_]FR/i.test(v.lang); })[0] || fr[0] || null;
+    majInterrupteurs();
+  }
+  if (synthese) { chargerVoix(); synthese.onvoiceschanged = chargerVoix; }
+  function voixDispo() { return !!synthese && (!voixChargees || !!voixFr); }
+  function texteParle(t) {
+    return String(t || "").replace(/\p{Extended_Pictographic}|️|‍/gu, "").replace(/[«»"*_]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function dire(texte, forcer) {
+    if (!synthese || (!sonActif && !forcer) || (voixChargees && !voixFr)) return;
+    synthese.cancel();
+    var u = new SpeechSynthesisUtterance(texteParle(texte));
+    u.lang = "fr-FR";
+    if (voixFr) u.voice = voixFr;
+    u.rate = 0.9; u.pitch = 1.15; u.volume = 1;
+    synthese.speak(u);
+  }
+  function majInterrupteurs() {
+    Array.prototype.forEach.call(document.querySelectorAll(".interrupteur-son"), function (b) {
+      b.parentNode.hidden = !voixDispo();
+      b.setAttribute("aria-pressed", String(sonActif));
+      b.textContent = sonActif ? "🔊 Voix magique : activée" : "🔇 Voix magique : coupée";
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".btn-reecouter"), function (b) { b.hidden = !voixDispo(); });
+  }
+  function reglerSon(actif) {
+    sonActif = actif;
+    try { localStorage.setItem("dm-son", actif ? "on" : "off"); } catch (e) {}
+    if (!actif && synthese) synthese.cancel();
+    majInterrupteurs();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".interrupteur-son"), function (b) {
+    b.addEventListener("click", function () { reglerSon(!sonActif); });
+  });
+
   /* ---------- Récompenses et trésor : des surprises à ouvrir ---------- */
   var RECOMPENSE = /^\s*(?:🎁|🎒|🏅|⭐)?\s*\**\s*r[ée]compense(?:\s+[àa]\s+gagner)?\s*\**\s*:\s*/i;
   var reduitMouvement = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -176,7 +231,7 @@
   }
 
   // Univers de l'enfant (saisi dans le formulaire) pour choisir les phrases de récompense
-  var contexte = { univers: "" };
+  var contexte = { univers: "", tsa: false };
   function sansAccents(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function phrasesPour(el) {
     var banques = window.PHRASES_MAGIQUES || [], sources = [contexte.univers, (el.querySelector("h1, h2") || {}).textContent];
@@ -201,8 +256,9 @@
   }
 
   function brancherSurprises(el, etat) {
-    var phrase = tireur(phrasesPour(el)), numero = 0;
+    var phrase = tireur(phrasesPour(el)), gentille = tireur(window.PHRASES_GENTILLES || ["Bravo pour tes efforts !"]), numero = 0;
     etat = etat || null;
+    var total = 0, ouverts = 0, majCoffre = function () {};
     var univers = emojisDe(el.textContent);
 
     // 1. Chaque « 🎁 Récompense : … » devient un bouton à ouvrir après l'épreuve
@@ -227,7 +283,9 @@
       var bouton = document.createElement("button");
       bouton.type = "button";
       bouton.className = "btn-recompense";
-      bouton.innerHTML = "🎁 <span>J'ai fini l'épreuve&nbsp;: je reçois ma récompense</span>";
+      var rang = numero++, estGentille = rang % 2 === 0;
+      bouton.innerHTML = "🎁 <span>J'ai fini l'épreuve&nbsp;: je reçois ma récompense" +
+        (contexte.tsa ? (estGentille ? " + une phrase gentille 💛" : " + une phrase drôle 😂") : "") + "</span>";
       var revele = document.createElement("p");
       revele.className = "recompense-revelee";
       revele.hidden = true;
@@ -237,15 +295,26 @@
       var drole = document.createElement("span");
       drole.className = "recompense-phrase";
       revele.appendChild(drole);
+      var reecouter = document.createElement("button");
+      reecouter.type = "button";
+      reecouter.className = "btn-reecouter";
+      reecouter.textContent = "🔊 Réécouter";
+      reecouter.hidden = !voixDispo();
+      revele.appendChild(reecouter);
       boite.appendChild(bouton);
       boite.appendChild(revele);
-      var rang = numero++;
+      total++;
+      var aDire = "";
       var ouvrirRecompense = function (anime) {
         bouton.hidden = true;
-        drole.textContent = phrase();
+        var texte = estGentille ? gentille() : phrase();
+        drole.textContent = (estGentille ? "💛 " : "😂 ") + texte;
+        aDire = "Tu gagnes " + contenu.textContent + ". " + texte;
         revele.hidden = false;
-        if (anime) pluie(revele, emojisDe(contenu.textContent).concat(univers));
+        ouverts++; majCoffre();
+        if (anime) { pluie(revele, emojisDe(contenu.textContent).concat(univers)); dire(aDire); }
       };
+      reecouter.addEventListener("click", function () { dire(aDire, true); });
       bouton.addEventListener("click", function () {
         ouvrirRecompense(true);
         if (etat && etat.ouverts.indexOf(rang) < 0) { etat.ouverts.push(rang); ecrire(); }
@@ -277,11 +346,26 @@
     var droleTresor = document.createElement("p");
     droleTresor.className = "tresor-phrase";
     cache.insertBefore(droleTresor, cache.firstChild);
+    var texteCoffre = coffre.innerHTML;
+    majCoffre = function () {
+      var bloque = ouverts < total;
+      coffre.disabled = bloque;
+      coffre.classList.toggle("verrouille", bloque);
+      coffre.innerHTML = bloque
+        ? "<span class=\"coffre\" aria-hidden=\"true\">🔒</span><span>Ouvre d'abord tes récompenses (" + ouverts + "/" + total + ")</span>"
+        : texteCoffre;
+    };
+    majCoffre();
+    // Portail bonus : mis en valeur
+    Array.prototype.forEach.call(cache.querySelectorAll("p, li"), function (n) {
+      if (/^\s*(🎬\s*)?\**\s*portail bonus/i.test(n.textContent)) n.classList.add("portail-bonus");
+    });
     var ouvrirTresor = function (anime) {
       coffre.hidden = true;
-      droleTresor.textContent = "🎉 Mission accomplie ! " + phrase();
+      var texte = gentille();
+      droleTresor.textContent = "🎉 Mission accomplie ! 💛 " + texte;
       cache.hidden = false;
-      if (anime) pluie(enfants[idx], univers.concat(["🏆", "💎", "👑"]));
+      if (anime) { pluie(enfants[idx], univers.concat(["🏆", "💎", "👑"])); dire("Mission accomplie ! " + texte); }
       Array.prototype.forEach.call(cache.querySelectorAll("img"), function (im) { im.loading = "eager"; });
     };
     coffre.addEventListener("click", function () {
@@ -486,7 +570,7 @@
   }
 
   var PLACEHOLDER = $("reponse").placeholder;
-  // Bouton « Vas-y ! » : visible juste après le message d'installation (1er message de la machine)
+  // Bouton « Je suis prêt ! » : visible juste après le rituel de préparation (1er message de la machine)
   function majVasy() {
     var f = sauvegarde ? sauvegarde.fil : [];
     var installation = f.length === 2 && f[1].qui === "machine" && !sauvegarde.enCours;
@@ -494,8 +578,8 @@
     // La case de réponse dit clairement quoi écrire
     var lab = $("reponse-label");
     lab.className = installation ? "reponse-label-visible" : "visuel-masque";
-    lab.textContent = installation ? "✍️ Tape « vas\u2011y » ici pour lancer la mission :" : "Ta réponse à la machine";
-    $("reponse").placeholder = installation ? "vas-y" : PLACEHOLDER;
+    lab.textContent = installation ? "✍️ Écris « Je suis prêt ! » ici pour lancer la mission :" : "Ta réponse à la machine";
+    $("reponse").placeholder = installation ? "Je suis prêt ! (ou : Je suis prête !)" : PLACEHOLDER;
   }
 
   function recevoir(contenu) {
@@ -569,6 +653,9 @@
       (devoir ? "Mon devoir : " + devoir : (liste.length > 1 ? "Mon devoir est sur les " + liste.length + " photos." : "Mon devoir est sur la photo.")) +
       (devoir && photo ? (liste.length > 1 ? " (Il y a aussi " + liste.length + " photos de l'exercice.)" : " (Il y a aussi une photo de l'exercice.)") : "");
     contexte.univers = passion;
+    contexte.tsa = fonctionnement.some(function (f) { return /TSA/.test(f); });
+    // Son coupé au départ pour un enfant avec un TSA ou une hypersensibilité
+    if (fonctionnement.some(function (f) { return /TSA|hypersensib/i.test(f); })) reglerSon(false);
     var corps = { accessCode: code, message: texte };
     if (photo) corps.images = liste.map(function (d) { return { dataUrl: d }; });
     $("depart").hidden = true;
@@ -600,7 +687,7 @@
   });
 
   $("btn-vas-y").addEventListener("click", function () {
-    $("reponse").value = "vas-y";
+    $("reponse").value = "Je suis prêt(e) !";
     $("suite").requestSubmit();
   });
 
@@ -618,6 +705,7 @@
   });
 
   /* ---------- Démarrage ---------- */
+  majInterrupteurs();
   if (!API) { $("porte").hidden = true; $("ferme").hidden = false; return; }
   if (code) { $("code").value = code; $("accord").checked = false; }
 
