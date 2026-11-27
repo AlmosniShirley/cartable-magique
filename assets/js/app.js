@@ -11,11 +11,12 @@
   var POLL_MS = 3000, POLL_MAX = 110;           // ~5 min d'attente maximum
   var PHOTO_MAX_PX = 1600;
   var ATTENTES = [
-    [0, "La machine prépare ta mission…"],
-    [6, "Elle invente les épreuves…"],
-    [12, "Elle cache les corrections dans des coffres…"],
-    [20, "Elle polit ton badge…"],
-    [35, "Encore un petit instant, la mission est presque prête…"]
+    [0, "La machine lit le devoir… (environ 30 secondes à 1 minute)"],
+    [4, "Elle installe le devoir dans ton univers…"],
+    [9, "Elle dessine l'image de ta mission… 🎨"],
+    [16, "Elle met les couleurs…"],
+    [24, "Encore un petit instant, la mission est presque prête…"],
+    [40, "C'est un peu plus long que d'habitude, mais ça arrive…"]
   ];
 
   var code = sessionStorage.getItem("cm-code") || "";
