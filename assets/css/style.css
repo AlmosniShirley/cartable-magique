@@ -230,6 +230,13 @@ textarea { resize: vertical; }
 .site-footer a { color: #fff; }
 
 /* ---------- Impression : seulement la mission ---------- */
+/* Fractions et formules */
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .2em; line-height: 1.15; font-weight: 700; font-size: 1.05em; }
+.frac > span { padding: 0 .25em; }
+.frac > span:first-child { border-bottom: 2px solid currentColor; }
+.racine { border-top: 2px solid currentColor; padding: 0 .15em; }
+.mission li:has(.frac) { margin: .5rem 0; }
+
 /* Récompenses et trésor à ouvrir */
 .recompense { margin: 1.1rem 0; }
 .btn-recompense, .btn-tresor {

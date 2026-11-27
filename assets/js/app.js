@@ -27,8 +27,49 @@
   var photos = { depart: [], suite: [] };       // listes de dataUrl (JPEG réduits)
 
   /* ---------- Affichage du markdown de la machine ---------- */
+  /* ---------- Formules mathématiques (LaTeX) → texte lisible ----------
+     L'agent écrit parfois $$\frac{2}{5}$$ : on le transforme en vraie fraction empilée. */
+  var SYMBOLES = {
+    times: "×", div: "÷", cdot: "·", pm: "±", leq: "≤", le: "≤", geq: "≥", ge: "≥", neq: "≠", ne: "≠",
+    approx: "≈", pi: "π", infty: "∞", degree: "°", circ: "°", rightarrow: "→", to: "→", Rightarrow: "⇒",
+    ldots: "…", dots: "…", cdots: "…", percent: "%", lt: "<", gt: ">", quad: " ", qquad: "  "
+  };
+  function latexVersHtml(t) {
+    var echappe = function (x) { return x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+    t = t.replace(/\\(?:text|mathrm|mathbf|textbf|operatorname)\s*\{([^{}]*)\}/g, "$1");
+    t = t.replace(/\\left|\\right|\\displaystyle/g, "");
+    t = t.replace(/\\[,;:!]|~/g, " ").replace(/\\%/g, "%").replace(/\\ /g, " ");
+    t = echappe(t);
+    // Fractions (en partant des plus intérieures)
+    var avant;
+    do {
+      avant = t;
+      t = t.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, function (_, n, d) {
+        return "<span class=\"frac\" role=\"img\" aria-label=\"" + n.replace(/<[^>]+>/g, "") + " sur " + d.replace(/<[^>]+>/g, "") + "\"><span>" + n + "</span><span>" + d + "</span></span>";
+      });
+      t = t.replace(/\\sqrt\s*\{([^{}]*)\}/g, "√<span class=\"racine\">$1</span>");
+      t = t.replace(/\^\s*\{([^{}]*)\}/g, "<sup>$1</sup>").replace(/_\s*\{([^{}]*)\}/g, "<sub>$1</sub>");
+    } while (t !== avant);
+    t = t.replace(/\^\s*([A-Za-z0-9])/g, "<sup>$1</sup>");
+    t = t.replace(/\\([A-Za-z]+)/g, function (m, nom) { return SYMBOLES[nom] !== undefined ? SYMBOLES[nom] : nom; });
+    return t.replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function formules(md) {
+    // Blocs de code laissés intacts
+    return md.split(/(```[\s\S]*?```|`[^`\n]*`)/).map(function (bout, i) {
+      if (i % 2) return bout;
+      return bout
+        .replace(/\$\$([\s\S]+?)\$\$/g, function (_, f) { return latexVersHtml(f); })
+        .replace(/\\\[([\s\S]+?)\\\]/g, function (_, f) { return latexVersHtml(f); })
+        .replace(/\\\(([\s\S]+?)\\\)/g, function (_, f) { return latexVersHtml(f); })
+        // $…$ simple : seulement s'il contient une commande LaTeX ou ^ (évite les prix)
+        .replace(/\$([^$\n]+?)\$/g, function (m, f) { return /\\[A-Za-z]|\^/.test(f) ? latexVersHtml(f) : m; });
+    }).join("");
+  }
+
   function rendre(markdown, el, convId) {
     markdown = String(markdown || "").replace(/[ \t]*:cite\[[^\]]*\]/g, "");
+    markdown = formules(markdown);
     var html = window.marked ? window.marked.parse(markdown) : "";
     var safe = html && window.DOMPurify ? window.DOMPurify.sanitize(html) : "";
     if (safe) el.innerHTML = safe;
