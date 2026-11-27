@@ -35,6 +35,7 @@
     else { var pre = document.createElement("pre"); pre.textContent = markdown; el.innerHTML = ""; el.appendChild(pre); }
     Array.prototype.forEach.call(el.querySelectorAll("a"), function (a) { a.target = "_blank"; a.rel = "noopener noreferrer"; });
     rangerPourAdulte(el);
+    brancherSurprises(el);
     // Images créées par la machine : référencées « fil_… » chez Dust, servies par le relais
     Array.prototype.forEach.call(el.querySelectorAll("img"), function (img) {
       var src = img.getAttribute("src") || "";
@@ -79,6 +80,106 @@
     });
     boite.appendChild(contenu);
     el.appendChild(boite);
+  }
+
+  /* ---------- Récompenses et trésor : des surprises à ouvrir ---------- */
+  var RECOMPENSE = /^\s*(?:🎁|🎒|🏅|⭐)?\s*\**\s*r[ée]compense(?:\s+[àa]\s+gagner)?\s*\**\s*:\s*/i;
+  var reduitMouvement = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Emojis de l'univers : pris dans le titre de la mission et dans le texte de la récompense
+  var STRUCTURE = ["🎁", "🎒", "🎬", "⚔", "🏆", "👉", "🧭", "👨", "👩", "👧", "🖐", "✋", "⏱", "📝", "✏", "❓", "❗", "✅"];
+  function emojisDe(texte) {
+    var trouves = String(texte || "").match(/\p{Extended_Pictographic}/gu) || [], vus = [];
+    trouves.forEach(function (e) { if (STRUCTURE.indexOf(e) < 0 && vus.indexOf(e) < 0) vus.push(e); });
+    return vus.slice(0, 8);
+  }
+
+  function pluie(depuis, emojis) {
+    if (reduitMouvement) return;
+    var r = depuis.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var choix = emojis.concat(["✨", "⭐", "🌟", "✨"]);
+    for (var i = 0; i < 26; i++) {
+      var e = document.createElement("span");
+      e.className = "eclat";
+      e.textContent = choix[i % choix.length];
+      var angle = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 160;
+      e.style.left = x + "px"; e.style.top = y + "px";
+      e.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      e.style.setProperty("--dy", Math.sin(angle) * dist - 60 + "px");
+      e.style.animationDelay = Math.random() * 120 + "ms";
+      document.body.appendChild(e);
+      setTimeout(function (n) { n.remove(); }.bind(null, e), 1700);
+    }
+  }
+
+  function brancherSurprises(el) {
+    var univers = emojisDe(el.textContent);
+
+    // 1. Chaque « 🎁 Récompense : … » devient un bouton à ouvrir après l'épreuve
+    Array.prototype.forEach.call(el.querySelectorAll("p, li"), function (n) {
+      if (n.closest(".pour-adulte") || !RECOMPENSE.test(n.textContent)) return;
+      var contenu = document.createElement("span");
+      contenu.innerHTML = n.innerHTML;
+      // On retire le libellé « 🎁 Récompense : » pour ne garder que l'objet gagné
+      var debut = contenu.textContent.match(RECOMPENSE)[0].length, vu = 0;
+      (function couper(noeud) {
+        Array.prototype.slice.call(noeud.childNodes).forEach(function (c) {
+          if (vu >= debut) return;
+          if (c.nodeType === 3) {
+            var reste = debut - vu, t = c.textContent;
+            if (t.length <= reste) { vu += t.length; c.remove(); }
+            else { c.textContent = t.slice(reste); vu = debut; }
+          } else { couper(c); if (!c.textContent) c.remove(); }
+        });
+      })(contenu);
+      var boite = document.createElement("div");
+      boite.className = "recompense";
+      var bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "btn-recompense";
+      bouton.innerHTML = "🎁 <span>J'ai fini l'épreuve&nbsp;: je reçois ma récompense</span>";
+      var revele = document.createElement("p");
+      revele.className = "recompense-revelee";
+      revele.hidden = true;
+      revele.setAttribute("aria-live", "polite");
+      revele.innerHTML = "<span class=\"recompense-icone\" aria-hidden=\"true\">🎉</span> <span>Tu gagnes&nbsp;: </span>";
+      revele.appendChild(contenu);
+      boite.appendChild(bouton);
+      boite.appendChild(revele);
+      bouton.addEventListener("click", function () {
+        bouton.hidden = true;
+        revele.hidden = false;
+        pluie(revele, emojisDe(contenu.textContent).concat(univers));
+      });
+      if (n.tagName === "LI") { n.innerHTML = ""; n.appendChild(boite); } else n.replaceWith(boite);
+    });
+
+    // 2. Le Trésor final (et l'inventaire qui suit) se cache derrière un coffre à ouvrir
+    var enfants = Array.prototype.slice.call(el.children), idx = -1;
+    for (var i = 0; i < enfants.length; i++) {
+      if (/^H[1-4]$/.test(enfants[i].tagName) && /tr[ée]sor/i.test(enfants[i].textContent)) { idx = i; break; }
+    }
+    if (idx < 0) return;
+    var cache = document.createElement("div");
+    cache.className = "tresor-cache";
+    cache.hidden = true;
+    for (var j = idx + 1; j < enfants.length; j++) {
+      if (enfants[j].classList.contains("pour-adulte")) break;
+      cache.appendChild(enfants[j]);
+    }
+    if (!cache.children.length) return;
+    var coffre = document.createElement("button");
+    coffre.type = "button";
+    coffre.className = "btn-tresor";
+    coffre.innerHTML = "<span class=\"coffre\" aria-hidden=\"true\">🧰</span><span>J'ai fini toutes les épreuves&nbsp;: j'ouvre le trésor&nbsp;!</span>";
+    enfants[idx].after(coffre);
+    coffre.after(cache);
+    coffre.addEventListener("click", function () {
+      coffre.hidden = true;
+      cache.hidden = false;
+      pluie(enfants[idx], univers.concat(["🏆", "💎", "👑"]));
+      Array.prototype.forEach.call(cache.querySelectorAll("img"), function (im) { im.loading = "eager"; });
+    });
   }
 
   /* ---------- Exemple ---------- */
