@@ -1,5 +1,5 @@
 /* =====================================================================
-   Cartable Magique — feuille de style
+   Les Devoirs Magiques — feuille de style
    Titres : Poppins · Texte : Atkinson Hyperlegible (très lisible pour
    les jeunes lecteurs). Polices hébergées sur le site (pas de Google Fonts).
    ===================================================================== */
@@ -252,6 +252,9 @@ textarea { resize: vertical; }
 .btn-tresor .coffre { font-size: 1.8rem; display: inline-block; animation: secoue 2s ease-in-out infinite; }
 .recompense-revelee { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: 0; padding: .8rem 1.2rem; border-radius: 16px; background: var(--menthe-pale); border: 2px solid var(--menthe); font-size: 1.05rem; animation: apparait .5s cubic-bezier(.2, 1.6, .4, 1); }
 .recompense-icone { font-size: 1.5rem; }
+.recompense-phrase { flex-basis: 100%; margin-top: .3rem; font-weight: 700; color: #0f6b51; font-size: 1.05rem; }
+.tresor-phrase { margin: 0 0 1rem; padding: .9rem 1.2rem; border-radius: 16px; background: var(--soleil-pale); border: 2px solid var(--soleil); font: 700 1.1rem/1.4 var(--titres); text-align: center; }
+.tresor-phrase:empty { display: none; }
 .tresor-cache:not([hidden]) { animation: apparait .6s ease-out; }
 .eclat { position: fixed; z-index: 50; pointer-events: none; font-size: 1.6rem; transform: translate(-50%, -50%); animation: eclat 1.5s ease-out forwards; }
 @keyframes eclat { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 80px)) scale(1.1) rotate(25deg); } }
@@ -276,7 +279,7 @@ textarea { resize: vertical; }
   .site-header, .site-footer, .hero, #etapes, #exemple, #parents, #porte, #depart, .suite, .outils-fin, .attente, .bulle-enfant, .wrap > h2, .pour-adulte { display: none !important; }
   .bloc { padding: 0; }
   .bulle-machine { border: 0; box-shadow: none; padding: 0; }
-  .bulle-machine::before { content: "Cartable Magique"; }
+  .bulle-machine::before { content: "Les Devoirs Magiques"; }
   .mission details { background: none; border: 1px dashed #999; }
   .mission details:not([open]) { display: none; }
   .btn-recompense, .btn-tresor, .eclat { display: none !important; }

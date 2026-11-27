@@ -1,5 +1,5 @@
 /* =====================================================================
-   Cartable Magique — page d'accueil et conversation avec la machine
+   Les Devoirs Magiques — page d'accueil et conversation avec la machine
    La page ne parle jamais à Dust directement : elle passe par le relais
    (worker/), qui garde la clé secrète et vérifie le code d'accès.
    ===================================================================== */
@@ -153,7 +153,33 @@
     }
   }
 
+  // Univers de l'enfant (saisi dans le formulaire) pour choisir les phrases de récompense
+  var contexte = { univers: "" };
+  function sansAccents(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function phrasesPour(el) {
+    var banques = window.PHRASES_MAGIQUES || [], sources = [contexte.univers, (el.querySelector("h1, h2") || {}).textContent];
+    for (var i = 0; i < sources.length; i++) {
+      var t = sansAccents(sources[i]);
+      if (!t) continue;
+      for (var j = 0; j < banques.length; j++) {
+        if (banques[j].mots.some(function (m) {
+          return m.slice(-1) === "=" ? new RegExp("(^|[^a-z])" + m.slice(0, -1).replace(/-/g, "\\-") + "[sx]?($|[^a-z])").test(t) : t.indexOf(m) >= 0;
+        })) return banques[j].phrases;
+      }
+    }
+    return window.PHRASES_GENERALES || ["Bravo ! 🌟"];
+  }
+  // Tirage sans répétition tant que la réserve n'est pas épuisée
+  function tireur(liste) {
+    var pioche = [];
+    return function () {
+      if (!pioche.length) pioche = liste.slice().sort(function () { return Math.random() - 0.5; });
+      return pioche.pop();
+    };
+  }
+
   function brancherSurprises(el) {
+    var phrase = tireur(phrasesPour(el));
     var univers = emojisDe(el.textContent);
 
     // 1. Chaque « 🎁 Récompense : … » devient un bouton à ouvrir après l'épreuve
@@ -185,10 +211,14 @@
       revele.setAttribute("aria-live", "polite");
       revele.innerHTML = "<span class=\"recompense-icone\" aria-hidden=\"true\">🎉</span> <span>Tu gagnes&nbsp;: </span>";
       revele.appendChild(contenu);
+      var drole = document.createElement("span");
+      drole.className = "recompense-phrase";
+      revele.appendChild(drole);
       boite.appendChild(bouton);
       boite.appendChild(revele);
       bouton.addEventListener("click", function () {
         bouton.hidden = true;
+        drole.textContent = phrase();
         revele.hidden = false;
         pluie(revele, emojisDe(contenu.textContent).concat(univers));
       });
@@ -215,8 +245,12 @@
     coffre.innerHTML = "<span class=\"coffre\" aria-hidden=\"true\">🧰</span><span>J'ai fini toutes les épreuves&nbsp;: j'ouvre le trésor&nbsp;!</span>";
     enfants[idx].after(coffre);
     coffre.after(cache);
+    var droleTresor = document.createElement("p");
+    droleTresor.className = "tresor-phrase";
+    cache.insertBefore(droleTresor, cache.firstChild);
     coffre.addEventListener("click", function () {
       coffre.hidden = true;
+      droleTresor.textContent = "🎉 Mission accomplie ! " + phrase();
       cache.hidden = false;
       pluie(enfants[idx], univers.concat(["🏆", "💎", "👑"]));
       Array.prototype.forEach.call(cache.querySelectorAll("img"), function (im) { im.loading = "eager"; });
@@ -226,13 +260,14 @@
   /* ---------- Exemple ---------- */
   var ex = window.CARTABLE_EXEMPLE;
   if (ex) {
+    contexte.univers = ((ex.demande || "").match(/univers préféré : ([^.]+)/) || [])[1] || "";
     $("exemple-demande").textContent = ex.demande;
     rendre(ex.mission, $("exemple-mission"));
   }
 
   /* ---------- Contact ---------- */
   Array.prototype.forEach.call(document.querySelectorAll("[data-contact]"), function (a) {
-    if (C.EMAIL) a.href = "mailto:" + C.EMAIL + "?subject=" + encodeURIComponent("Code d'accès Cartable Magique");
+    if (C.EMAIL) a.href = "mailto:" + C.EMAIL + "?subject=" + encodeURIComponent("Code d'accès Les Devoirs Magiques");
   });
 
   /* ---------- Appels au relais ---------- */
@@ -248,7 +283,7 @@
 
   function montrerErreur(id, msg) { var el = $(id); el.textContent = msg; el.hidden = !msg; }
 
-  /* ---------- Étape 1 : le parent ouvre le cartable ---------- */
+  /* ---------- Étape 1 : le parent ouvre la porte magique ---------- */
   function ouvrir() {
     $("porte").hidden = true;
     $("depart").hidden = false;
@@ -462,6 +497,7 @@
       (profil.length ? "Infos de mon parent pour adapter la mission : " + profil.join(" ; ") + ". " : "") +
       (devoir ? "Mon devoir : " + devoir : (liste.length > 1 ? "Mon devoir est sur les " + liste.length + " photos." : "Mon devoir est sur la photo.")) +
       (devoir && photo ? (liste.length > 1 ? " (Il y a aussi " + liste.length + " photos de l'exercice.)" : " (Il y a aussi une photo de l'exercice.)") : "");
+    contexte.univers = passion;
     var corps = { accessCode: code, message: texte };
     if (photo) corps.images = liste.map(function (d) { return { dataUrl: d }; });
     $("depart").hidden = true;

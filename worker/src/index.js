@@ -1,5 +1,5 @@
 /* =====================================================================
-   Cartable Magique — Relais ⇄ agent Dust (Cloudflare Worker)
+   Les Devoirs Magiques — Relais ⇄ agent Dust (Cloudflare Worker)
    ---------------------------------------------------------------------
    Rôle : garder la clé API Dust secrète. La page n'appelle jamais Dust
    directement. Conversation suivie (l'enfant, avec un parent, peut
@@ -156,7 +156,7 @@ export default {
         }
 
         if (url.pathname === "/start") {
-          const conv = { title: "Cartable Magique", visibility: "unlisted", blocking: false };
+          const conv = { title: "Les Devoirs Magiques", visibility: "unlisted", blocking: false };
           // Sans photo : la conversation et le message partent ensemble.
           // Avec photo : conversation vide, puis photo, puis message.
           if (!images.length) conv.message = { content: GUARDRAIL + message, mentions, context };
