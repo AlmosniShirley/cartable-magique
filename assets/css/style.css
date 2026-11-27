@@ -127,6 +127,7 @@ h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; letter-spacing: -.02
 .bulle-machine { align-self: flex-start; width: 100%; background: var(--blanc); border: 2px solid var(--bord); border-bottom-left-radius: 6px; box-shadow: var(--ombre); padding: 1.4rem clamp(1rem, 3vw, 2rem); position: relative; }
 .bulle-machine::before { content: "✨ La machine"; display: block; font: 700 .85rem var(--titres); color: var(--violet); margin-bottom: .6rem; }
 .bulle-erreur { background: #fff0ee; border-color: #ffc9c0; }
+.bulle-erreur .btn { margin-top: 1rem; }
 .bulle-erreur::before { content: "Oups"; color: #b4321f; }
 
 /* Contenu des missions (markdown de la machine) */

@@ -8,7 +8,7 @@
   var C = window.CARTABLE || {};
   var API = String(C.API || "").replace(/\/$/, "");
   var $ = function (id) { return document.getElementById(id); };
-  var POLL_MS = 3000, POLL_MAX = 110;           // ~5 min d'attente maximum
+  var POLL_MS = 3000, POLL_MAX = 300;           // ~15 min d'attente avant de proposer « réessayer »
   var PHOTO_MAX_PX = 1600;
   var ATTENTES = [
     [0, "La machine lit le devoir… (environ 30 secondes à 1 minute)"],
@@ -16,7 +16,9 @@
     [9, "Elle dessine l'image de ta mission… 🎨"],
     [16, "Elle met les couleurs…"],
     [24, "Encore un petit instant, la mission est presque prête…"],
-    [40, "C'est un peu plus long que d'habitude, mais ça arrive…"]
+    [40, "C'est un peu plus long que d'habitude, mais ça arrive…"],
+    [70, "Ton devoir est long : la machine prend le temps de tout transformer…"],
+    [130, "Encore un peu de patience, elle termine les dernières épreuves…"]
   ];
 
   var code = sessionStorage.getItem("cm-code") || "";
@@ -180,10 +182,18 @@
     d.scrollIntoView({ behavior: "smooth", block: "end" });
   }
 
-  function bulleMachine(markdown, erreur) {
+  function bulleMachine(markdown, erreur, reprendre) {
     var d = document.createElement("div"); d.className = "bulle bulle-machine" + (erreur ? " bulle-erreur" : "");
     var m = document.createElement("div"); m.className = "mission";
-    if (erreur) { var p = document.createElement("p"); p.textContent = markdown; m.appendChild(p); }
+    if (erreur) {
+      var p = document.createElement("p"); p.textContent = markdown; m.appendChild(p);
+      if (reprendre) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "btn btn-petit";
+        b.textContent = "Voir si la mission est prête";
+        b.addEventListener("click", function () { d.remove(); reprendre(); });
+        m.appendChild(b);
+      }
+    }
     else rendre(markdown, m, conversationId);
     d.appendChild(m);
     $("fil").appendChild(d);
@@ -198,16 +208,35 @@
     if (oui) $("attente-texte").textContent = ATTENTES[0][1];
   }
 
-  function attendre(n) {
+  function attendre(n, ratees) {
+    ratees = ratees || 0;
     return new Promise(function (r) { setTimeout(r, POLL_MS); }).then(function () {
-      return api("/result?c=" + encodeURIComponent(conversationId));
+      return api("/result?c=" + encodeURIComponent(conversationId)).catch(function (err) {
+        // Coupure réseau passagère (téléphone, Wi-Fi…) : on réessaie sans abandonner
+        if (ratees < 5) return { status: "reseau" };
+        err.reprendre = true; throw err;
+      });
     }).then(function (data) {
       if (data.status === "done") return data.content;
       if (data.status === "error") throw new Error(data.error || "La machine n'a pas pu répondre.");
-      if (n >= POLL_MAX) throw new Error("La machine met trop de temps. Réessayez dans un moment.");
+      if (data.status === "reseau") return attendre(n + 1, ratees + 1);
+      if (n >= POLL_MAX) {
+        var e = new Error("La machine travaille encore sur ce long devoir. Votre mission n'est pas perdue : cliquez ci-dessous dans un petit moment pour la récupérer.");
+        e.reprendre = true; throw e;
+      }
       ATTENTES.forEach(function (a) { if (n === a[0]) $("attente-texte").textContent = a[1]; });
-      return attendre(n + 1);
+      return attendre(n + 1, 0);
     });
+  }
+
+  function patienter() {
+    occupe(true);
+    return attendre(0).then(function (contenu) { bulleMachine(contenu); }).catch(signaler).then(function () { occupe(false); });
+  }
+
+  function signaler(err) {
+    if (err.status === 401) { sessionStorage.removeItem("cm-code"); bulleMachine("Le code d'accès ne fonctionne plus. Rechargez la page et entrez un nouveau code.", true); }
+    else bulleMachine(err.message, true, err.reprendre && conversationId ? patienter : null);
   }
 
   function envoyer(chemin, corps, texte, liste) {
@@ -218,10 +247,7 @@
       return attendre(0);
     }).then(function (contenu) {
       bulleMachine(contenu);
-    }).catch(function (err) {
-      if (err.status === 401) { sessionStorage.removeItem("cm-code"); bulleMachine("Le code d'accès ne fonctionne plus. Rechargez la page et entrez un nouveau code.", true); }
-      else bulleMachine(err.message, true);
-    }).then(function () { occupe(false); });
+    }).catch(signaler).then(function () { occupe(false); });
   }
 
   /* ---------- Étapes 2 et 3 : lancer la mission ---------- */
