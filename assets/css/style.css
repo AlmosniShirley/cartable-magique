@@ -230,9 +230,17 @@ textarea { resize: vertical; }
 .site-footer a { color: #fff; }
 
 /* ---------- Impression : seulement la mission ---------- */
+/* Encadré replié réservé à l'adulte (réponses + repère orthopédagogique) */
+.pour-adulte { margin-top: 1.4rem; border: 2px dashed #c9b8e8; border-radius: 14px; background: #faf7ff; padding: .2rem 1rem; }
+.pour-adulte > summary { cursor: pointer; font-weight: 700; padding: .7rem 0; list-style-position: inside; }
+.pour-adulte[open] > summary { border-bottom: 1px solid #e4dbf5; margin-bottom: .6rem; }
+.pour-adulte h2, .pour-adulte h3 { font-size: 1.05rem; margin: .8rem 0 .3rem; }
+.pour-adulte details { border: 0; background: none; padding: 0; }
+.facultatif { font-weight: 400; color: var(--encre-douce); }
+
 @media print {
   body { background: #fff; font-size: 12pt; }
-  .site-header, .site-footer, .hero, #etapes, #exemple, #parents, #porte, #depart, .suite, .outils-fin, .attente, .bulle-enfant, h2 { display: none !important; }
+  .site-header, .site-footer, .hero, #etapes, #exemple, #parents, #porte, #depart, .suite, .outils-fin, .attente, .bulle-enfant, .wrap > h2, .pour-adulte { display: none !important; }
   .bloc { padding: 0; }
   .bulle-machine { border: 0; box-shadow: none; padding: 0; }
   .bulle-machine::before { content: "Cartable Magique"; }

@@ -34,10 +34,7 @@
     if (safe) el.innerHTML = safe;
     else { var pre = document.createElement("pre"); pre.textContent = markdown; el.innerHTML = ""; el.appendChild(pre); }
     Array.prototype.forEach.call(el.querySelectorAll("a"), function (a) { a.target = "_blank"; a.rel = "noopener noreferrer"; });
-    // Filet de sécurité : aucun bloc dépliable de réponses ou de corrections
-    Array.prototype.forEach.call(el.querySelectorAll("details"), function (d) {
-      if (/r[ée]ponse|correction|r[ée]sultat|solution|adulte/i.test(d.textContent)) d.remove();
-    });
+    rangerPourAdulte(el);
     // Images créées par la machine : référencées « fil_… » chez Dust, servies par le relais
     Array.prototype.forEach.call(el.querySelectorAll("img"), function (img) {
       var src = img.getAttribute("src") || "";
@@ -49,6 +46,35 @@
         img.onerror = function () { img.remove(); };
       }
     });
+  }
+
+  // Les sections finales « Note pour l'adulte » (réponses) et « Repère orthopédagogique »
+  // sont rangées dans un encadré replié, pour que l'enfant ne voie pas les réponses.
+  function rangerPourAdulte(el) {
+    var enfants = Array.prototype.slice.call(el.children), debut = -1;
+    var motif = /pour l['’]adulte|orthop[ée]dagogique|👨‍👩‍👧|🧭/i;
+    for (var i = 0; i < enfants.length; i++) {
+      var n = enfants[i], tag = n.tagName;
+      var titre = /^H[1-6]$/.test(tag) || tag === "DETAILS" ||
+        (tag === "P" && n.firstElementChild && /^(STRONG|B)$/.test(n.firstElementChild.tagName) && n.textContent.trim().indexOf(n.firstElementChild.textContent.trim()) <= 3);
+      if (titre && motif.test((tag === "DETAILS" ? (n.querySelector("summary") || n) : (tag === "P" ? n.firstElementChild : n)).textContent)) { debut = i; break; }
+    }
+    if (debut < 0) return;
+    // On emporte aussi un trait de séparation juste avant
+    if (debut > 0 && enfants[debut - 1].tagName === "HR") debut--;
+    var boite = document.createElement("details");
+    boite.className = "pour-adulte";
+    var resume = document.createElement("summary");
+    resume.textContent = "👨‍👩‍👧 Réservé à l'adulte : réponses et conseils";
+    boite.appendChild(resume);
+    var contenu = document.createElement("div");
+    for (var j = debut; j < enfants.length; j++) {
+      if (enfants[j].tagName === "HR") { enfants[j].remove(); continue; }
+      if (enfants[j].tagName === "DETAILS") enfants[j].open = true;
+      contenu.appendChild(enfants[j]);
+    }
+    boite.appendChild(contenu);
+    el.appendChild(boite);
   }
 
   /* ---------- Exemple ---------- */
@@ -262,6 +288,7 @@
   /* ---------- Étapes 2 et 3 : lancer la mission ---------- */
   $("depart").addEventListener("submit", function (e) {
     e.preventDefault();
+    var prenom = $("prenom").value.replace(/[^\p{L}\p{N} '’-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 30);
     var classe = $("classe").value, passion = $("passion").value.trim(), devoir = $("devoir").value.trim(), liste = photos.depart.slice(), photo = liste.length > 0;
     Array.prototype.forEach.call(this.querySelectorAll("[aria-invalid]"), function (el) { el.removeAttribute("aria-invalid"); });
     var manque = !classe ? "classe" : !passion ? "passion" : (!devoir && !photo) ? "devoir" : null;
@@ -285,7 +312,7 @@
     if (preferences.length) profil.push("je préfère " + preferences.join(" et "));
     if (autre) profil.push("à savoir aussi : " + autre);
     montrerErreur("depart-erreur", "");
-    var texte = "Je suis en " + classe + ". Mon univers préféré : " + passion + ". " +
+    var texte = (prenom ? "Mon prénom (ou pseudo) : " + prenom + ". " : "") + "Je suis en " + classe + ". Mon univers préféré : " + passion + ". " +
       (profil.length ? "Infos de mon parent pour adapter la mission : " + profil.join(" ; ") + ". " : "") +
       (devoir ? "Mon devoir : " + devoir : (liste.length > 1 ? "Mon devoir est sur les " + liste.length + " photos." : "Mon devoir est sur la photo.")) +
       (devoir && photo ? (liste.length > 1 ? " (Il y a aussi " + liste.length + " photos de l'exercice.)" : " (Il y a aussi une photo de l'exercice.)") : "");

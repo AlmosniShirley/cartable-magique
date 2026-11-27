@@ -6,7 +6,7 @@
   <title>Cartable Magique · Les devoirs deviennent des missions</title>
   <meta name="description" content="Cartable Magique fait se passer les devoirs du CP au collège dans l'univers préféré de l'enfant (foot, espace, dinosaures…), avec des images, et s'adapte à sa façon d'apprendre. À faire avec un parent. Gratuit.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -39,22 +39,23 @@
         <div class="hero-texte">
           <p class="sur-titre">Du CP au collège · avec un parent · gratuit</p>
           <h1>Les devoirs deviennent des <span class="surligne">missions</span>.</h1>
-          <p class="chapo">Ton enfant dit ce qu'il adore (foot, espace, dinosaures, K-pop…) et la machine fait se passer son devoir dans cet univers, avec une image pour planter le décor. Mêmes exercices, mêmes nombres, mêmes mots : seul l'habillage change. Elle s'adapte aussi à sa façon d'apprendre&nbsp;: TDAH, dys, TSA, HPI…</p>
+          <p class="chapo">Ton enfant dit ce qu'il adore (foot, espace, Minecraft, licornes…) et la machine transforme son devoir en quête dans cet univers&nbsp;: un compagnon qui l'encourage, des épreuves, des récompenses et des images. Mêmes exercices, mêmes nombres, mêmes mots&nbsp;: seul l'habillage change. Elle s'adapte aussi à sa façon d'apprendre&nbsp;: TDAH, dys, TSA, HPI…</p>
           <div class="actions">
             <a class="btn" href="#mission">Commencer une mission</a>
             <a class="btn btn-clair" href="#exemple">Voir un exemple</a>
           </div>
-          <p class="note">La machine ne donne pas les réponses : elle change l'habillage du devoir, pas le travail.</p>
+          <p class="note">Les réponses ne sont jamais dans les épreuves&nbsp;: elles sont rangées dans une note repliée, réservée à l'adulte.</p>
         </div>
         <div class="hero-carte" aria-hidden="true">
           <div class="mini-mission">
-            <img class="mini-image" src="assets/img/exemple-espace.jpg" alt="">
-            <p class="mini-titre">🚀 La mission de l'astronaute</p>
+            <img class="mini-image" src="assets/img/exemple-noa-1.jpg" alt="">
+            <p class="mini-titre">🎬 La Mission de Noa</p>
             <ul>
-              <li><span>⭐</span> Épreuve 1 : le stock de billes dans la fusée</li>
-              <li><span>⭐</span> Épreuve 2 : les mots de la mission</li>
+              <li><span>🤖</span> Compagnon : Astro-Pico</li>
+              <li><span>🚀</span> Épreuve 1 : le problème de la station</li>
+              <li><span>🌟</span> Épreuve 2 : les mots-étoiles</li>
             </ul>
-            <p class="mini-badge">🏆 Bravo, jeune astronaute&nbsp;!</p>
+            <p class="mini-badge">🏆 Navigateur des mots-étoiles</p>
           </div>
           <span class="etoile e1">✦</span><span class="etoile e2">✦</span><span class="etoile e3">✦</span>
         </div>
@@ -75,7 +76,7 @@
           <li>
             <span class="num">2</span>
             <h3>On présente l'enfant</h3>
-            <p>Sa classe, son univers préféré et, si vous le souhaitez, sa façon d'apprendre (TDAH, dys, TSA, HPI…). <strong>Pas de prénom</strong>, pas d'école.</p>
+            <p>Son prénom ou un pseudo, sa classe, son univers préféré et, si vous le souhaitez, sa façon d'apprendre (TDAH, dys, TSA, HPI…). <strong>Pas de nom de famille</strong>, pas d'école.</p>
           </li>
           <li>
             <span class="num">3</span>
@@ -85,7 +86,7 @@
           <li>
             <span class="num">4</span>
             <h3>L'enfant relève les épreuves</h3>
-            <p>Son devoir se passe dans son univers, avec une image. Il fait les exercices un par un. Les réponses ne sont jamais données. Comptez 30 secondes à 1 minute par mission, le temps de dessiner l'image.</p>
+            <p>Un compagnon le guide d'épreuve en épreuve, avec une récompense à chaque fois, puis le trésor final et sa «&nbsp;technique secrète&nbsp;» à garder. Pour vous, en bas&nbsp;: les réponses et un conseil, dans une note repliée. Comptez 1 à 2 minutes, le temps de dessiner les images.</p>
           </li>
         </ol>
         <div class="astuce">
@@ -98,7 +99,7 @@
     <section id="exemple" class="bloc bloc-teinte">
       <div class="wrap">
         <h2>Un exemple réel</h2>
-        <p class="intro">Un vrai devoir de CE2 (un problème et des mots à apprendre), pour un enfant dyslexique qui adore l'espace. Voici ce que la machine a vraiment répondu, sans retouche, image comprise : les mêmes nombres et les mêmes mots, une idée par ligne, et la réponse jamais donnée.</p>
+        <p class="intro">Un vrai devoir de CE2 (un problème et des mots à apprendre), pour Noa, dyslexique, qui adore l'espace. Voici ce que la machine a vraiment répondu, sans retouche, images comprises&nbsp;: les mêmes nombres et les mêmes mots, un compagnon, des récompenses, une technique secrète, et les réponses rangées tout en bas, dans la note repliée pour l'adulte.</p>
         <div class="chat chat-exemple">
           <div class="bulle bulle-enfant"><p id="exemple-demande"></p></div>
           <div class="bulle bulle-machine">
@@ -130,6 +131,9 @@
         <!-- Étapes 2 et 3 : présenter l'enfant et le devoir -->
         <form id="depart" class="panneau" novalidate hidden>
           <h3><span class="num num-petit">2</span> On présente l'enfant</h3>
+          <label for="prenom">Son prénom ou un pseudo <span class="facultatif">(facultatif)</span></label>
+          <input id="prenom" type="text" maxlength="30" autocomplete="off" placeholder="Par exemple : Léo, ou Capitaine Lune">
+          <p class="aide">Le compagnon de la mission l'appellera ainsi. Un pseudo marche très bien. Jamais de nom de famille.</p>
           <label for="classe">Sa classe</label>
           <select id="classe" required>
             <option value="">Choisir…</option>
@@ -153,6 +157,8 @@
             <button type="button" data-passion="les mangas">📚 Mangas</button>
             <button type="button" data-passion="la K-pop">🎤 K-pop</button>
             <button type="button" data-passion="la danse">💃 Danse</button>
+            <button type="button" data-passion="Pokémon">⚡ Pokémon</button>
+            <button type="button" data-passion="les licornes">🦄 Licornes</button>
           </div>
 
           <fieldset class="profil">
@@ -228,27 +234,27 @@
         <div class="grille-parents">
           <article>
             <h3>🎯 Le devoir, rien que le devoir</h3>
-            <p>Mêmes nombres, mêmes mots, mêmes consignes que la fiche de l'enseignant·e. Seul l'habillage change, et la réponse n'est jamais donnée.</p>
+            <p>Mêmes nombres, mêmes mots, même ordre que la fiche de l'enseignant·e. Seul l'habillage change. Les réponses ne sont jamais dans les épreuves&nbsp;: elles vous attendent dans une note repliée, en bas.</p>
           </article>
           <article>
             <h3>🧩 Pour tous les cerveaux</h3>
-            <p>TDAH : un exercice à la fois et des pauses-mouvement. Dyslexie : phrases courtes, une idée par ligne. Dyspraxie : moins d'écriture. TSA : un plan annoncé, des mots simples et directs. La machine s'adapte, sans jamais poser de diagnostic.</p>
+            <p>TDAH&nbsp;: épreuves courtes, minuteur et pauses-mouvement. Dyslexie&nbsp;: une idée par ligne, syllabes, lire et épeler à voix haute. Dyscalculie&nbsp;: des objets, un schéma, puis le calcul. Dyspraxie&nbsp;: entourer, cocher, dire à l'oral. TSA&nbsp;: un plan annoncé, des mots précis. HPI&nbsp;: un défi bonus. Sans jamais poser de diagnostic.</p>
+          </article>
+          <article>
+            <h3>🎒 Apprendre à apprendre</h3>
+            <p>À chaque mission, une «&nbsp;technique secrète&nbsp;» réutilisable (lire la question, souligner les nombres…) rejoint son inventaire. Le compagnon montre, aide, puis le laisse faire seul. Une erreur est «&nbsp;un bug à réparer&nbsp;».</p>
           </article>
           <article>
             <h3>🎨 Des images originales</h3>
-            <p>1 ou 2 images par mission, créées pour planter le décor. Sans personnage ni logo officiel, sans texte, juste pour le plaisir des yeux.</p>
+            <p>Une image d'ouverture, une pour le trésor final, parfois une pour aider à compter. Même style tout du long, sans personnage ni logo officiel.</p>
           </article>
           <article>
             <h3>🔒 Rien sur votre enfant</h3>
-            <p>Pas de compte, pas de prénom, pas de cookie. Les infos sur sa façon d'apprendre sont facultatives. Ne partagez ni nom, ni école, ni photo de visage. <a href="confidentialite.html">En savoir plus</a>.</p>
+            <p>Pas de compte, pas de cookie. Un prénom ou un pseudo suffit, et c'est facultatif, comme les infos sur sa façon d'apprendre. Ne partagez ni nom de famille, ni école, ni photo de visage. <a href="confidentialite.html">En savoir plus</a>.</p>
           </article>
           <article>
             <h3>👀 Restez à côté</h3>
-            <p>C'est une intelligence artificielle : elle peut se tromper. Relisez avec votre enfant et gardez le dernier mot, comme avec un livre d'exercices.</p>
-          </article>
-          <article>
-            <h3>📞 En cas de souci</h3>
-            <p>Si votre enfant confie quelque chose d'inquiétant, la machine l'invite à en parler à un adulte. Le <strong>119</strong> (Allô Enfance en danger) est gratuit, 24 h/24.</p>
+            <p>C'est une intelligence artificielle&nbsp;: elle peut se tromper. Vérifiez les réponses de la note avant de corriger. Si votre enfant confie quelque chose d'inquiétant, la machine l'invite à en parler à un adulte&nbsp;; le <strong>119</strong> est gratuit, 24 h/24.</p>
           </article>
         </div>
       </div>
@@ -263,9 +269,9 @@
   </footer>
 
   <script src="assets/js/config.js?v=1"></script>
-  <script src="assets/js/exemple.js?v=4"></script>
+  <script src="assets/js/exemple.js?v=5"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=9"></script>
+  <script src="assets/js/app.js?v=10"></script>
 </body>
 </html>
