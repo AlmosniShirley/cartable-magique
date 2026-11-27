@@ -73,6 +73,10 @@
       if (enfants[j].tagName === "DETAILS") enfants[j].open = true;
       contenu.appendChild(enfants[j]);
     }
+    // Libellé : « Repère d'inspiration orthopédagogique »
+    Array.prototype.forEach.call(contenu.querySelectorAll("h1,h2,h3,h4,strong,summary"), function (t) {
+      if (/rep[èe]re orthop[ée]dagogique/i.test(t.textContent)) t.textContent = t.textContent.replace(/rep[èe]re orthop[ée]dagogique/i, "Repère d'inspiration orthopédagogique");
+    });
     boite.appendChild(contenu);
     el.appendChild(boite);
   }

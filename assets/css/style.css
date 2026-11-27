@@ -230,6 +230,9 @@ textarea { resize: vertical; }
 .site-footer a { color: #fff; }
 
 /* ---------- Impression : seulement la mission ---------- */
+/* Étiquette « Exemple » sur la mini-carte de l'accueil */
+.mini-exemple { display: inline-block; margin: 0 0 .4rem; padding: .15rem .6rem; border-radius: 999px; background: #2b2450; color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+
 /* Encadré replié réservé à l'adulte (réponses + repère orthopédagogique) */
 .pour-adulte { margin-top: 1.4rem; border: 2px dashed #c9b8e8; border-radius: 14px; background: #faf7ff; padding: .2rem 1rem; }
 .pour-adulte > summary { cursor: pointer; font-weight: 700; padding: .7rem 0; list-style-position: inside; }
