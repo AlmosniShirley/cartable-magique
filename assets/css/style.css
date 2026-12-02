@@ -348,13 +348,13 @@ textarea { resize: vertical; }
 .bulle-machine[class*="theme-"] .portail-bonus a, .bulle-machine[class*="theme-"] .mission details a, .bulle-machine[class*="theme-"] .encore a { color: var(--violet-fonce); }
 
 .theme-espace {
-  --t-label: "🚀 Mission spatiale"; --t-fond: #141c4d; --t-texte: #eef1ff; --t-titre: #ffd76a;
-  --t-h2: rgba(255,255,255,.1); --t-h2-texte: #fff; --t-accent: #8c9bff; --t-bloc: rgba(255,255,255,.09); --t-lien: #c9d1ff;
+  --t-label: "🚀 Mission spatiale"; --t-fond: #f0f3ff; --t-texte: #1d2350; --t-titre: #3b2fa0;
+  --t-h2: #dfe5ff; --t-h2-texte: #1d2350; --t-accent: #8c9bff; --t-bloc: #e4e9ff; --t-lien: #3b2fa0;
   --t-bande: radial-gradient(circle at 8% 35%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 23% 75%, #ffe9a8 0 1.5px, transparent 2px),
     radial-gradient(circle at 41% 25%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 58% 65%, #fff 0 1.5px, transparent 2px),
     radial-gradient(circle at 74% 30%, #ffe9a8 0 1px, transparent 1.5px), radial-gradient(circle at 92% 70%, #fff 0 1.5px, transparent 2px),
-    linear-gradient(90deg, #0b1033, #2b1d6b 60%, #4a2c8f);
-  --t-bande-texte: #fff;
+    linear-gradient(90deg, #4a5bd4, #7b5cd6 60%, #a07be8);
+  --t-bande-texte: #fff; --t-ombre-texte: 0 1px 2px rgba(0,0,0,.25);
 }
 .theme-dinos {
   --t-label: "🦖 Mission préhistorique"; --t-fond: #f3f9ea; --t-texte: #1f2d17; --t-titre: #2e6b1c;
