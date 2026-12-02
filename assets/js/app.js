@@ -910,7 +910,7 @@
   if (sauvegarde && sauvegarde.fil.length) {
     var terminee = sauvegarde.fil.some(function (b) { return b.etat && b.etat.tresor; });
     var recente = Date.now() - sauvegarde.quand < 3 * 3600 * 1000;
-    if (sauvegarde.enCours || (recente && !terminee)) afficherSauvegarde("✨ Mission retrouvée ! Tu peux la reprendre là où tu l'avais laissée.");
+    if (recente && (sauvegarde.enCours || !terminee)) afficherSauvegarde("✨ Mission retrouvée ! Tu peux la reprendre là où tu l'avais laissée.");
     else { archiver(sauvegarde); effacerSauvegarde(); afficherHisto(); }
   } else afficherHisto();
 
