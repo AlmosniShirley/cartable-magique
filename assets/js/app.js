@@ -165,7 +165,12 @@
     if (!vs.length) return;
     voixChargees = true;
     var fr = vs.filter(function (v) { return /^fr/i.test(v.lang); });
-    voixFr = fr.filter(function (v) { return /fr[-_]FR/i.test(v.lang); })[0] || fr[0] || null;
+    // Voix françaises les plus chaleureuses d'abord (versions « améliorées » si installées)
+    var score = function (v) {
+      return (/fr[-_]FR/i.test(v.lang) ? 4 : 0) + (/premium|enhanced|améliorée|natural|neural/i.test(v.name) ? 3 : 0) +
+        (/audrey|am[ée]lie|aur[ée]lie|marie|denise|julie|hortense|google fran/i.test(v.name) ? 2 : 0);
+    };
+    voixFr = fr.sort(function (a, b) { return score(b) - score(a); })[0] || null;
     majInterrupteurs();
   }
   if (synthese) { chargerVoix(); synthese.onvoiceschanged = chargerVoix; }
@@ -173,14 +178,20 @@
   function texteParle(t) {
     return String(t || "").replace(/\p{Extended_Pictographic}|️|‍/gu, "").replace(/[«»"*_]/g, "").replace(/\s+/g, " ").trim();
   }
-  function dire(texte, forcer) {
-    if (!synthese || (!sonActif && !forcer) || (voixChargees && !voixFr)) return;
-    synthese.cancel();
+  var CRIS = ["Youpi !", "Hourra !", "Waouh !", "Génial !", "Bravo bravo !", "Super !", "Trop fort !"];
+  function parler(texte, ton, vitesse) {
     var u = new SpeechSynthesisUtterance(texteParle(texte));
     u.lang = "fr-FR";
     if (voixFr) u.voice = voixFr;
-    u.rate = 0.9; u.pitch = 1.15; u.volume = 1;
+    u.pitch = ton; u.rate = vitesse; u.volume = 1;
     synthese.speak(u);
+  }
+  // Voix joyeuse : un petit cri de joie, plus aigu et rapide, puis la phrase sur un ton enjoué
+  function dire(texte, forcer) {
+    if (!synthese || (!sonActif && !forcer) || (voixChargees && !voixFr)) return;
+    synthese.cancel();
+    parler(CRIS[Math.floor(Math.random() * CRIS.length)], 1.6, 1.1);
+    parler(texte, 1.35, 1.0);
   }
   function majInterrupteurs() {
     Array.prototype.forEach.call(document.querySelectorAll(".interrupteur-son"), function (b) {
@@ -234,6 +245,16 @@
   var contexte = { univers: "", tsa: false };
   function sansAccents(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function phrasesPour(el) {
+    var b = banquePour(el);
+    return b ? b.phrases : (window.PHRASES_GENERALES || ["Bravo ! 🌟"]);
+  }
+  // Habillage visuel de la mission selon l'univers (couleurs, bandeau, motifs)
+  function appliquerTheme(bulle, mission) {
+    var b = banquePour(mission);
+    Array.prototype.slice.call(bulle.classList).forEach(function (c) { if (/^theme-/.test(c)) bulle.classList.remove(c); });
+    if (b && b.theme) bulle.classList.add("theme-" + b.theme);
+  }
+  function banquePour(el) {
     var banques = window.PHRASES_MAGIQUES || [], sources = [contexte.univers, (el.querySelector("h1, h2") || {}).textContent];
     for (var i = 0; i < sources.length; i++) {
       var t = sansAccents(sources[i]);
@@ -241,10 +262,10 @@
       for (var j = 0; j < banques.length; j++) {
         if (banques[j].mots.some(function (m) {
           return m.slice(-1) === "=" ? new RegExp("(^|[^a-z])" + m.slice(0, -1).replace(/-/g, "\\-") + "[sx]?($|[^a-z])").test(t) : t.indexOf(m) >= 0;
-        })) return banques[j].phrases;
+        })) return banques[j];
       }
     }
-    return window.PHRASES_GENERALES || ["Bravo ! 🌟"];
+    return null;
   }
   // Tirage sans répétition tant que la réserve n'est pas épuisée
   function tireur(liste) {
@@ -309,7 +330,7 @@
         bouton.hidden = true;
         var texte = estGentille ? gentille() : phrase();
         drole.textContent = (estGentille ? "💛 " : "😂 ") + texte;
-        aDire = "Tu gagnes " + contenu.textContent + ". " + texte;
+        aDire = "Tu gagnes " + contenu.textContent.trim().replace(/[.!]+$/, "") + " ! " + texte;
         revele.hidden = false;
         ouverts++; majCoffre();
         if (anime) { pluie(revele, emojisDe(contenu.textContent).concat(univers)); dire(aDire); }
@@ -360,6 +381,21 @@
     Array.prototype.forEach.call(cache.querySelectorAll("p, li"), function (n) {
       if (/^\s*(🎬\s*)?\**\s*portail bonus/i.test(n.textContent)) n.classList.add("portail-bonus");
     });
+    var encore = document.createElement("div");
+    encore.className = "encore";
+    encore.innerHTML = "<p class=\"encore-titre\">🌟 Mission terminée, bravo&nbsp;!</p><p>Envie d'une nouvelle aventure&nbsp;? Un autre devoir, une leçon à revoir, ou le même univers pour une nouvelle quête.</p>";
+    var relancer = document.createElement("button");
+    relancer.type = "button";
+    relancer.className = "btn btn-encore";
+    // Dans l'exemple : « À toi de jouer » ; dans une vraie mission, bulleMachine() remplace par « nouvelle mission »
+    relancer.textContent = "🚀 À toi de jouer : commencer une mission";
+    relancer.addEventListener("click", function () {
+      if (synthese) synthese.cancel();
+      if (el.closest("#fil")) $("nouvelle").click();
+      else $("mission").scrollIntoView({ behavior: "smooth" });
+    });
+    encore.appendChild(relancer);
+    cache.appendChild(encore);
     var ouvrirTresor = function (anime) {
       coffre.hidden = true;
       var texte = gentille();
@@ -381,6 +417,7 @@
     contexte.univers = ((ex.demande || "").match(/univers préféré : ([^.]+)/) || [])[1] || "";
     $("exemple-demande").textContent = ex.demande;
     rendre(ex.mission, $("exemple-mission"));
+    appliquerTheme($("exemple-mission").closest(".bulle-machine"), $("exemple-mission"));
   }
 
   /* ---------- Contact ---------- */
@@ -582,9 +619,10 @@
         m.appendChild(b);
       }
     }
-    else rendre(markdown, m, conversationId, etat);
+    else { rendre(markdown, m, conversationId, etat); appliquerTheme(d, m); }
     d.appendChild(m);
     $("fil").appendChild(d);
+    Array.prototype.forEach.call(d.querySelectorAll(".btn-encore"), function (x) { x.textContent = "🚀 Faire une nouvelle mission"; });
     d.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 

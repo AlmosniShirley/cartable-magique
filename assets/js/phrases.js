@@ -3,7 +3,7 @@
    Pas de nom de personnage ni de marque officielle.
    Un mot-clé terminé par « = » doit être un mot entier (avec ou sans s/x). */
 window.PHRASES_MAGIQUES = [
-  { mots: ["espace", "fusee", "planete", "astronaut", "etoile", "galax", "lune=", "cosmos", "spatial"], phrases: [
+  { theme: "espace", mots: ["espace", "fusee", "planete", "astronaut", "etoile", "galax", "lune=", "cosmos", "spatial"], phrases: [
     "Houston, on n'a pas de problème : tu as tout géré ! 🚀",
     "Même les extraterrestres applaudissent… avec leurs trois mains ! 👽",
     "La Lune est un peu jalouse : ce soir, c'est toi qui brilles ! 🌙",
@@ -13,7 +13,7 @@ window.PHRASES_MAGIQUES = [
     "Les étoiles ont voté : tu es l'astronaute de la soirée ! ⭐",
     "Ton cerveau vient de passer en vitesse lumière ! ✨"
   ]},
-  { mots: ["dino", "t-rex", "trex", "prehistor", "fossile", "jurassi"], phrases: [
+  { theme: "dinos", mots: ["dino", "t-rex", "trex", "prehistor", "fossile", "jurassi"], phrases: [
     "ROAAAR ! En langage dino, ça veut dire « bravo » ! 🦖",
     "Même le T-Rex et ses petits bras t'applaudissent… comme ils peuvent ! 🦖",
     "Les volcans font la ola pour toi ! 🌋",
@@ -22,7 +22,7 @@ window.PHRASES_MAGIQUES = [
     "Dans 65 millions d'années, on parlera encore de cette épreuve ! 🦴",
     "Le diplodocus tend son long cou pour mieux te voir ! 🦕"
   ]},
-  { mots: ["minecraft", "craft", "bloc=", "pixel", "voxel", "creeper"], phrases: [
+  { theme: "minecraft", mots: ["minecraft", "craft", "bloc=", "pixel", "voxel", "creeper"], phrases: [
     "Succès débloqué : épreuve terminée ! 🏆",
     "Tu viens de crafter une réussite en diamant ! 💎",
     "Les cochons de la ferme font une danse de joie ! 🐷",
@@ -31,7 +31,7 @@ window.PHRASES_MAGIQUES = [
     "Les villageois disent « Hmm ! »… ça veut dire bravo ! 🙂",
     "Ta pioche brille de fierté ! ⛏️"
   ]},
-  { mots: ["foot", "ballon", "but=", "stade", "match=", "sport"], phrases: [
+  { theme: "foot", mots: ["foot", "ballon", "but=", "stade", "match=", "sport"], phrases: [
     "GOOOOAL ! Tout le stade chante ton nom ! ⚽",
     "Pleine lucarne ! Le gardien n'a rien vu venir ! 🥅",
     "Carton jaune… pour excès de talent ! 🟨",
@@ -40,7 +40,7 @@ window.PHRASES_MAGIQUES = [
     "Tu as dribblé cette épreuve comme un pro ! ⚽",
     "Le trophée prépare déjà sa place sur ton étagère ! 🏆"
   ]},
-  { mots: ["sorci", "magie", "magique", "potter", "poudlard", "baguette", "grimoire", "chateau"], phrases: [
+  { theme: "sorciers", mots: ["sorci", "magie", "magique", "potter", "poudlard", "baguette", "grimoire", "chateau"], phrases: [
     "Abracadabra… et hop, épreuve terminée ! 🪄",
     "Même le hibou messager est venu te féliciter ! 🦉",
     "Ta baguette fait des étincelles de fierté ! ✨",
@@ -49,7 +49,7 @@ window.PHRASES_MAGIQUES = [
     "Dix points pour ta maison… non, cent ! 🏰",
     "Le grimoire a rougi : il n'avait jamais vu autant d'efforts ! 📖"
   ]},
-  { mots: ["pokemon", "dresseur", "arene"], phrases: [
+  { theme: "pokemon", mots: ["pokemon", "dresseur", "arene"], phrases: [
     "Super efficace ! L'épreuve est K.O. ! 💥",
     "Ton équipe gagne de l'expérience… et toi aussi ! ⚡",
     "Ton compagnon est si fier qu'il en évolue presque ! ✨",
@@ -57,7 +57,7 @@ window.PHRASES_MAGIQUES = [
     "Une créature sauvage apparaît… pour te féliciter ! 🌿",
     "Même les créatures légendaires sont impressionnées ! 🌟"
   ]},
-  { mots: ["licorne", "arc-en-ciel", "fee=", "paillette"], phrases: [
+  { theme: "licornes", mots: ["licorne", "arc-en-ciel", "fee=", "paillette"], phrases: [
     "Une licorne vient de dessiner un arc-en-ciel rien que pour toi ! 🌈",
     "Paillettes partout : c'est la fête au royaume ! ✨",
     "Ta corne magique brille de mille feux ! 🦄",
@@ -65,7 +65,7 @@ window.PHRASES_MAGIQUES = [
     "Même les fées font la ola avec leurs ailes ! 🧚",
     "Tu viens de gagner un galop sur un arc-en-ciel ! 🌈"
   ]},
-  { mots: ["animaux", "animal", "chat=", "chien=", "cheval", "lapin", "ferme=", "zoo"], phrases: [
+  { theme: "animaux", mots: ["animaux", "animal", "chat=", "chien=", "cheval", "lapin", "ferme=", "zoo"], phrases: [
     "Le chat ronronne si fort que le canapé tremble ! 🐱",
     "Ouaf ouaf ! Traduction : tu assures ! 🐶",
     "La girafe te fait un bisou… de tout là-haut ! 🦒",
@@ -74,7 +74,7 @@ window.PHRASES_MAGIQUES = [
     "Le perroquet répète partout : « Bravo ! Bravo ! » 🦜",
     "Le hérisson a sorti ses piquants de fête ! 🦔"
   ]},
-  { mots: ["manga", "anime", "ninja", "samoura"], phrases: [
+  { theme: "mangas", mots: ["manga", "anime", "ninja", "samoura"], phrases: [
     "Fin de l'épisode : victoire totale ! 📚",
     "Ton aura brille tellement qu'il faut des lunettes de soleil ! 😎",
     "Nouvelle technique apprise : ton maître pleure de joie ! 😭✨",
@@ -82,7 +82,7 @@ window.PHRASES_MAGIQUES = [
     "Ton niveau monte : la saison 2 s'annonce épique ! ⚡",
     "Gros plan sur ton sourire de héros ! 🎬"
   ]},
-  { mots: ["k-pop", "kpop", "chant=", "chanteu", "concert", "musique"], phrases: [
+  { theme: "kpop", mots: ["k-pop", "kpop", "chant=", "chanteu", "concert", "musique"], phrases: [
     "Les bâtons lumineux s'allument dans tout le stade ! 🎤",
     "Ton fan-club vient de tripler ! 💜",
     "Première place du classement : c'est toi ! 🥇",
@@ -90,7 +90,7 @@ window.PHRASES_MAGIQUES = [
     "Cœur avec les doigts, rien que pour toi ! 🫰",
     "Chorégraphie parfaite, pas un pas de travers ! 💃"
   ]},
-  { mots: ["danse", "ballet", "danseu"], phrases: [
+  { theme: "danse", mots: ["danse", "ballet", "danseu"], phrases: [
     "Le public se lève : standing ovation ! 👏",
     "Même le miroir du studio est fier de toi ! 🪞",
     "Pirouette réussie, épreuve terminée ! 💃",

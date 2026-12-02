@@ -315,3 +315,114 @@ textarea { resize: vertical; }
   .btn-recompense, .btn-tresor, .eclat { display: none !important; }
   .recompense-revelee, .tresor-cache { display: block !important; animation: none !important; }
 }
+
+/* =====================================================================
+   Habillage selon l'univers de l'enfant
+   Le texte reste sobre et très lisible (dyslexie) : seuls le bandeau,
+   les couleurs, les titres, les cadres et les images changent.
+   ===================================================================== */
+.bulle-machine[class*="theme-"] { background: var(--t-fond); color: var(--t-texte); border: 3px solid var(--t-accent); }
+.bulle-machine[class*="theme-"]::before {
+  content: var(--t-label); display: block;
+  margin: -1.4rem calc(-1 * clamp(1rem, 3vw, 2rem)) 1.2rem;
+  padding: .8rem clamp(1rem, 3vw, 2rem);
+  background: var(--t-bande); background-size: var(--t-bande-taille, auto);
+  color: var(--t-bande-texte); font: 800 1.05rem var(--t-police, var(--titres));
+  border-radius: calc(var(--rayon) - 3px) calc(var(--rayon) - 3px) 0 0;
+  text-shadow: var(--t-ombre-texte, none);
+}
+.bulle-machine[class*="theme-"] .mission h1 { color: var(--t-titre); font-family: var(--t-police, var(--titres)); }
+.bulle-machine[class*="theme-"] .mission h2 { background: var(--t-h2); color: var(--t-h2-texte); border-left: 6px solid var(--t-accent); font-family: var(--t-police, var(--titres)); }
+.bulle-machine[class*="theme-"] .mission h3 { color: var(--t-titre); font-family: var(--t-police, var(--titres)); }
+.bulle-machine[class*="theme-"] .mission blockquote { background: var(--t-bloc); border-left-color: var(--t-accent); color: inherit; }
+.bulle-machine[class*="theme-"] .mission a { color: var(--t-lien); }
+.bulle-machine[class*="theme-"] .mission img { border: 3px solid var(--t-accent); }
+.bulle-machine[class*="theme-"] .mission hr { border-top-color: var(--t-accent); }
+/* Les encadrés clairs gardent un texte foncé, quel que soit le thème */
+.bulle-machine[class*="theme-"] .recompense-revelee, .bulle-machine[class*="theme-"] .tresor-phrase,
+.bulle-machine[class*="theme-"] .portail-bonus, .bulle-machine[class*="theme-"] .mission details,
+.bulle-machine[class*="theme-"] .encore { color: var(--encre); }
+.bulle-machine[class*="theme-"] .portail-bonus a, .bulle-machine[class*="theme-"] .mission details a, .bulle-machine[class*="theme-"] .encore a { color: var(--violet-fonce); }
+
+.theme-espace {
+  --t-label: "🚀 Mission spatiale"; --t-fond: #141c4d; --t-texte: #eef1ff; --t-titre: #ffd76a;
+  --t-h2: rgba(255,255,255,.1); --t-h2-texte: #fff; --t-accent: #8c9bff; --t-bloc: rgba(255,255,255,.09); --t-lien: #c9d1ff;
+  --t-bande: radial-gradient(circle at 8% 35%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 23% 75%, #ffe9a8 0 1.5px, transparent 2px),
+    radial-gradient(circle at 41% 25%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 58% 65%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 74% 30%, #ffe9a8 0 1px, transparent 1.5px), radial-gradient(circle at 92% 70%, #fff 0 1.5px, transparent 2px),
+    linear-gradient(90deg, #0b1033, #2b1d6b 60%, #4a2c8f);
+  --t-bande-texte: #fff;
+}
+.theme-dinos {
+  --t-label: "🦖 Mission préhistorique"; --t-fond: #f3f9ea; --t-texte: #1f2d17; --t-titre: #2e6b1c;
+  --t-h2: #d9eebf; --t-h2-texte: #1f3d12; --t-accent: #5c9a3a; --t-bloc: #e4f1d2; --t-lien: #2e6b1c;
+  --t-bande: repeating-linear-gradient(135deg, rgba(255,255,255,.13) 0 10px, transparent 10px 20px), linear-gradient(90deg, #2e6b1c, #6aa84f);
+  --t-bande-texte: #fff; --t-ombre-texte: 0 1px 2px rgba(0,0,0,.35);
+}
+.theme-minecraft {
+  --t-label: "⛏️ Mission des blocs"; --t-fond: #f1ece2; --t-texte: #2b2418; --t-titre: #3f6b1f;
+  --t-h2: #9ccc65; --t-h2-texte: #1b2a0c; --t-accent: #6b4a2b; --t-bloc: #e6dccb; --t-lien: #3f6b1f;
+  --t-bande: conic-gradient(#6aa84f 25%, #5b9a3f 0 50%, #6aa84f 0 75%, #5b9a3f 0); --t-bande-taille: 16px 16px;
+  --t-bande-texte: #fff; --t-ombre-texte: 2px 2px 0 #2e4a17; --t-police: "Courier New", ui-monospace, monospace;
+  border-radius: 4px !important; box-shadow: 6px 6px 0 rgba(107,74,43,.35);
+}
+.theme-minecraft::before { border-radius: 0 !important; }
+.theme-minecraft .mission h2, .theme-minecraft .mission img, .theme-minecraft .mission blockquote { border-radius: 2px; }
+.theme-foot {
+  --t-label: "⚽ Mission du stade"; --t-fond: #f0faf2; --t-texte: #14301c; --t-titre: #137a35;
+  --t-h2: #1f8a3b; --t-h2-texte: #fff; --t-accent: #1f8a3b; --t-bloc: #dff2e4; --t-lien: #137a35;
+  --t-bande: linear-gradient(90deg, transparent calc(50% - 1px), rgba(255,255,255,.8) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    repeating-linear-gradient(90deg, #1f8a3b 0 32px, #27a148 32px 64px);
+  --t-bande-texte: #fff; --t-ombre-texte: 0 1px 2px rgba(0,0,0,.4);
+}
+.theme-sorciers {
+  --t-label: "🪄 Mission de l'école de magie"; --t-fond: #f8eed6; --t-texte: #3a2414; --t-titre: #7a1f1f;
+  --t-h2: #7a1f1f; --t-h2-texte: #f7dc8e; --t-accent: #c9a227; --t-bloc: #f1e2bd; --t-lien: #7a1f1f;
+  --t-bande: radial-gradient(circle at 15% 40%, #f7dc8e 0 1.5px, transparent 2px), radial-gradient(circle at 50% 70%, #f7dc8e 0 1px, transparent 1.5px),
+    radial-gradient(circle at 82% 35%, #f7dc8e 0 1.5px, transparent 2px), linear-gradient(90deg, #3d0d0d, #7a1f1f 50%, #3d0d0d);
+  --t-bande-texte: #f7dc8e; --t-police: Georgia, "Times New Roman", serif;
+}
+.theme-pokemon {
+  --t-label: "⚡ Mission des dresseurs"; --t-fond: #fffdf2; --t-texte: #1d2340; --t-titre: #d62828;
+  --t-h2: #ffcb05; --t-h2-texte: #1d3557; --t-accent: #3b4cca; --t-bloc: #fff3c4; --t-lien: #2a3aa8;
+  --t-bande: linear-gradient(180deg, #e3350d 0 82%, #1d2340 82% 100%); --t-bande-texte: #fff; --t-ombre-texte: 0 1px 2px rgba(0,0,0,.4);
+}
+.theme-licornes {
+  --t-label: "🦄 Mission arc-en-ciel"; --t-fond: linear-gradient(160deg, #fff2fa, #f3f0ff 50%, #effcf6); --t-texte: #3a2a4a; --t-titre: #a3329c;
+  --t-h2: linear-gradient(90deg, #ffd6ec, #e3dcff, #d4f5e6); --t-h2-texte: #3a2a4a; --t-accent: #e59ad9; --t-bloc: #fbe9f6; --t-lien: #a3329c;
+  --t-bande: linear-gradient(90deg, #ff9ad5, #c7a6ff, #8fd3ff, #9ff0c6, #ffe38f); --t-bande-texte: #3a2a4a;
+}
+.theme-animaux {
+  --t-label: "🐾 Mission des animaux"; --t-fond: #fff8ee; --t-texte: #3b2a1a; --t-titre: #a0522d;
+  --t-h2: #ffe2c2; --t-h2-texte: #5a3216; --t-accent: #d9904a; --t-bloc: #fdebd6; --t-lien: #a0522d;
+  --t-bande: radial-gradient(circle at 10% 50%, rgba(255,255,255,.35) 0 6px, transparent 7px), radial-gradient(circle at 90% 50%, rgba(255,255,255,.35) 0 6px, transparent 7px), linear-gradient(90deg, #d9904a, #f0b46e);
+  --t-bande-texte: #3b2a1a;
+}
+.theme-mangas {
+  --t-label: "💥 Mission manga"; --t-fond: #fff; --t-texte: #111; --t-titre: #111;
+  --t-h2: #ff3d3d; --t-h2-texte: #fff; --t-accent: #111; --t-bloc: #f2f2f2; --t-lien: #c40000;
+  --t-bande: radial-gradient(circle, rgba(0,0,0,.28) 1.3px, transparent 1.7px) 0 0 / 8px 8px, #ffde00; --t-bande-texte: #111;
+  box-shadow: 7px 7px 0 #111;
+}
+.theme-kpop {
+  --t-label: "🎤 Mission K-pop"; --t-fond: #fcf6ff; --t-texte: #2a1640; --t-titre: #7b2cbf;
+  --t-h2: linear-gradient(90deg, #ff4fd8, #7b2cbf); --t-h2-texte: #fff; --t-accent: #c04cf0; --t-bloc: #f3e4ff; --t-lien: #7b2cbf;
+  --t-bande: linear-gradient(90deg, #ff4fd8, #7b2cbf, #3a86ff); --t-bande-texte: #fff; --t-ombre-texte: 0 0 8px rgba(255,255,255,.6);
+}
+.theme-danse {
+  --t-label: "🩰 Mission de danse"; --t-fond: #fff5f9; --t-texte: #3d1f2c; --t-titre: #c2185b;
+  --t-h2: #fbd3e3; --t-h2-texte: #6d1236; --t-accent: #f06292; --t-bloc: #fde4ee; --t-lien: #c2185b;
+  --t-bande: linear-gradient(90deg, #f8bbd0, #f48fb1, #f8bbd0); --t-bande-texte: #4a1027;
+}
+
+/* Carte « nouvelle mission » à la fin du trésor */
+.encore { margin: 1.5rem 0 .5rem; padding: 1.2rem; border-radius: 18px; background: var(--soleil-pale); border: 3px solid var(--soleil); text-align: center; }
+.encore p { margin: 0 0 .8rem; }
+.encore-titre { font: 800 1.25rem var(--titres); }
+.btn-encore { font-size: 1.15rem; padding: .9rem 1.4rem; }
+
+@media print {
+  .bulle-machine[class*="theme-"] { background: #fff !important; color: #000 !important; }
+  .bulle-machine[class*="theme-"] .mission h1, .bulle-machine[class*="theme-"] .mission h2, .bulle-machine[class*="theme-"] .mission h3 { color: #000 !important; background: none !important; }
+  .encore { display: none !important; }
+}
