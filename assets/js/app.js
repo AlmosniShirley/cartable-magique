@@ -635,7 +635,7 @@
         if (!b.hasAttribute("data-texte")) b.setAttribute("data-texte", b.lastChild.textContent);
         var court = b.getAttribute("data-texte").length < 10;
         b.lastChild.textContent = photos[cle].length && !court
-          ? (/Prendre/.test(b.getAttribute("data-texte")) ? " Prendre une autre photo" : " Choisir une autre photo")
+          ? (/Prendre/.test(b.getAttribute("data-texte")) ? " Prendre une autre photo" : " Ajouter d'autres photos")
           : b.getAttribute("data-texte");
       });
     }
