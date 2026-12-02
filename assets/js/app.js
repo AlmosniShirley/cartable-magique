@@ -244,18 +244,10 @@
     var vs = synthese.getVoices();
     if (!vs.length) return;
     voixChargees = true;
-    // Seulement les voix naturelles : on écarte les voix « gadgets » (robots, papi, mamie…)
-    var GADGETS = /eddy|\bflo\b|grandma|grandpa|reed|rocko|sandy|shelley|jacques|albert|bad news|good news|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|novelty/i;
-    var score = function (v) {
-      return (/premium|enhanced|améliorée|natural|neural|online/i.test(v.name) ? 5 : 0) +
-        (/audrey|aur[ée]lie|am[ée]lie|thomas|marie|virginie|denise|henri|google fran/i.test(v.name) ? 3 : 0) +
-        (/fr[-_]FR/i.test(v.lang) ? 2 : 0);
-    };
-    voixListe = vs.filter(function (v) { return /^fr/i.test(v.lang) && !GADGETS.test(v.name); })
-      .sort(function (a, b) { return score(b) - score(a); });
-    var choisie = localStorage.getItem("dm-voix");
-    voixFr = voixListe.filter(function (v) { return v.name === choisie; })[0] || voixListe[0] || null;
-    remplirChoixVoix();
+    // Comme la première version : la première voix française de France du téléphone
+    var fr = vs.filter(function (v) { return /^fr/i.test(v.lang); });
+    voixListe = fr;
+    voixFr = fr.filter(function (v) { return /fr[-_]FR/i.test(v.lang); })[0] || fr[0] || null;
     majInterrupteurs();
   }
   if (synthese) { chargerVoix(); synthese.onvoiceschanged = chargerVoix; }
@@ -275,8 +267,7 @@
   function dire(texte, forcer) {
     if (!synthese || (!sonActif && !forcer) || (voixChargees && !voixFr)) return;
     synthese.cancel();
-    parler(CRIS[Math.floor(Math.random() * CRIS.length)], 1.12, 1.0);
-    parler(texte, 1.05, 0.95);
+    parler(texte, 1.15, 0.9); // réglages d'origine
   }
   function majInterrupteurs() {
     Array.prototype.forEach.call(document.querySelectorAll(".interrupteur-son"), function (b) {
@@ -426,7 +417,7 @@
         bouton.hidden = true;
         var texte = estGentille ? gentille() : phrase();
         drole.textContent = (estGentille ? "💛 " : "😂 ") + texte;
-        aDire = "Tu gagnes " + contenu.textContent.trim().replace(/[.!]+$/, "") + " ! " + texte;
+        aDire = "Tu gagnes " + contenu.textContent + ". " + texte;
         revele.hidden = false;
         ouverts++; majCoffre();
         if (anime) { pluie(revele, emojisDe(contenu.textContent).concat(univers)); dire(aDire); }
@@ -732,11 +723,11 @@
     if (oui) $("attente-texte").textContent = ATTENTES[0][1];
   }
 
-  function attendre(n, ratees, g) {
+  function attendre(n, ratees, g, premierDelai) {
     ratees = ratees || 0;
     if (g === undefined) g = generation;
     if (g !== generation) return Promise.reject({ abandon: true }); // mission abandonnée : on arrête d'interroger
-    return new Promise(function (r) { setTimeout(r, POLL_MS); }).then(function () {
+    return new Promise(function (r) { setTimeout(r, premierDelai !== undefined ? premierDelai : POLL_MS); }).then(function () {
       return api("/result?c=" + encodeURIComponent(conversationId)).catch(function (err) {
         // Coupure réseau passagère (téléphone, Wi-Fi…) : on réessaie sans abandonner
         if (ratees < 5) return { status: "reseau" };
@@ -778,6 +769,35 @@
     if (sauvegarde) { sauvegarde.fil.push({ qui: "machine", md: contenu, etat: etat }); sauvegarde.enCours = false; ecrire(); }
     bulleMachine(contenu, false, null, etat);
     majVasy();
+    prechargerMission(contenu);
+  }
+
+  /* ---------- Préchargement : la mission se prépare pendant que l'enfant lit le rituel ----------
+     Dès que le rituel arrive (il se termine par « dis "Je suis prêt !" »), on envoie discrètement
+     « Je suis prêt ! » à la machine. Quand l'enfant touche le bouton, la mission est déjà prête. */
+  var precharge = null;
+  var PRET = /pr[eê]te?\b|vas[- ]?y|c'?est parti|on y va|\bgo\b|\bok\b|\boui\b/i;
+  function prechargerMission(contenu) {
+    if (!sauvegarde || !conversationId || sauvegarde.prechargee) return;
+    if (sauvegarde.fil.length !== 2 || !/je suis pr[eê]t/i.test(contenu)) return; // seulement après le rituel
+    var g = generation;
+    sauvegarde.prechargee = "envoi"; ecrire();
+    precharge = api("/reply", { accessCode: code, conversationId: conversationId, message: "Je suis prêt !" }).then(function () {
+      if (g === generation && sauvegarde) { sauvegarde.prechargee = "ok"; ecrire(); }
+    }, function () {
+      if (g === generation && sauvegarde) { sauvegarde.prechargee = false; ecrire(); }
+    });
+  }
+  function lancerMissionPrechargee(texte) {
+    bulleEnfant(texte);
+    sauvegarde.fil.push({ qui: "enfant", texte: texte, photos: 0 });
+    sauvegarde.enCours = true; sauvegarde.prechargee = false; ecrire();
+    majVasy();
+    occupe(true);
+    $("attente-texte").textContent = "La mission arrive… ✨";
+    var g = generation;
+    return Promise.resolve(precharge).then(function () { return attendre(0, 0, g, 200); })
+      .then(siActuelle(g, recevoir)).catch(siActuelle(g, signaler)).then(siActuelle(g, function () { occupe(false); }));
   }
 
   // Numéro de mission : une réponse qui arrive après « Nouvelle mission » est ignorée
@@ -803,7 +823,8 @@
     majVasy();
     occupe(true);
     var g = generation;
-    return api(chemin, corps).then(function (data) {
+    var avant = precharge; // un envoi discret en cours doit être terminé avant le suivant
+    return Promise.resolve(avant).then(function () { return api(chemin, corps); }).then(function (data) {
       if (g !== generation) throw { abandon: true };
       if (data.conversationId) { conversationId = data.conversationId; ecrire(); }
       return attendre(0);
@@ -877,9 +898,13 @@
     if (!conversationId) { montrerErreur("suite-erreur", "Commence d'abord une nouvelle mission."); return; }
     montrerErreur("suite-erreur", "");
     if (!texte) texte = liste.length > 1 ? "Voici mes " + liste.length + " photos." : "Voici une photo.";
+    $("reponse").value = "";
+    if (sauvegarde && sauvegarde.prechargee === "ok" || (sauvegarde && sauvegarde.prechargee === "envoi" && precharge)) {
+      if (!photo && PRET.test(texte) && texte.length < 60) { lancerMissionPrechargee(texte); return; }
+      sauvegarde.prechargee = false;
+    }
     var corps = { accessCode: code, conversationId: conversationId, message: texte };
     if (photo) corps.images = liste.map(function (d) { return { dataUrl: d }; });
-    $("reponse").value = "";
     envoyer("/reply", corps, texte, liste);
     viderSuite();
   });
@@ -906,6 +931,7 @@
   $("nouvelle").addEventListener("click", function () { nouvelleMission(); });
   function nouvelleMission() {
     generation++;
+    precharge = null;
     if (sauvegarde) archiver(sauvegarde); // la mission quittée reste dans « Mes missions »
     conversationId = null;
     effacerSauvegarde();
