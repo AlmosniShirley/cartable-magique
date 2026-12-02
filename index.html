@@ -6,7 +6,7 @@
   <title>Les Devoirs Magiques · Les devoirs deviennent des missions</title>
   <meta name="description" content="Les Devoirs Magiques font se passer les devoirs du CP au collège dans l'univers préféré de l'enfant (foot, espace, dinosaures…), avec des images, et s'adapte à sa façon d'apprendre. À faire avec un parent. Gratuit.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=15">
+  <link rel="stylesheet" href="assets/css/style.css?v=16">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -194,14 +194,15 @@
           <label for="devoir">Le devoir ou la leçon</label>
           <textarea id="devoir" rows="4" maxlength="3500" placeholder="Recopiez la consigne, ou écrivez par exemple : « apprendre la table de 3 », « les verbes du 1er groupe au présent »…"></textarea>
           <div class="photo">
-            <input id="photo-depart-camera" class="photo-input" type="file" accept="image/*" capture="environment">
-            <label for="photo-depart-camera" class="btn btn-clair btn-petit">📷<span> Prendre en photo</span></label>
-            <input id="photo-depart" class="photo-input" type="file" accept="image/*" multiple>
-            <label for="photo-depart" class="btn btn-clair btn-petit">🖼️<span> Choisir des photos</span></label>
+            <span class="choix-photo"><input id="photo-depart-camera" class="photo-input" type="file" accept="image/*" capture="environment">
+            <label for="photo-depart-camera" class="btn btn-clair btn-petit">📷<span> Prendre en photo</span></label></span>
+            <span class="choix-photo"><input id="photo-depart" class="photo-input" type="file" accept="image/*" multiple>
+            <label for="photo-depart" class="btn btn-clair btn-petit">🖼️<span> Choisir des photos</span></label></span>
             <p class="photo-statut" id="statut-depart" role="status" hidden>⏳ Préparation de la photo…</p>
             <div class="photo-apercu" id="apercu-depart" hidden></div>
           </div>
           <p class="aide">Jusqu'à 5 photos (un exercice sur plusieurs pages, la leçon + l'exercice…). Cachez le nom de l'enfant et celui de l'école.</p>
+          <p class="alerte-appli" hidden>📱 Vous avez ouvert cette page depuis une application (WhatsApp, Messenger, Instagram, Gmail…). Certaines bloquent l'ajout de photos&nbsp;: ouvrez plutôt la page dans <strong>Safari</strong> ou <strong>Chrome</strong> (menu <strong>⋯</strong> → «&nbsp;Ouvrir dans le navigateur&nbsp;»).</p>
           <p class="erreur" id="depart-erreur" role="alert" hidden></p>
           <button class="btn" type="submit">Lancer la mission 🚀</button>
         </form>
@@ -227,10 +228,10 @@
             <label for="reponse" id="reponse-label" class="visuel-masque">Ta réponse à la machine</label>
             <textarea id="reponse" rows="2" maxlength="3500" placeholder="Écris à la machine : « c'est trop dur », « voici ma réponse, est-ce juste ? »"></textarea>
             <div class="suite-actions">
-              <input id="photo-suite-camera" class="photo-input" type="file" accept="image/*" capture="environment">
-              <label for="photo-suite-camera" class="btn btn-clair btn-petit" title="Prendre en photo">📷<span> Photo</span></label>
-              <input id="photo-suite" class="photo-input" type="file" accept="image/*" multiple>
-              <label for="photo-suite" class="btn btn-clair btn-petit" title="Choisir des photos">🖼️<span> Galerie</span></label>
+              <span class="choix-photo"><input id="photo-suite-camera" class="photo-input" type="file" accept="image/*" capture="environment">
+              <label for="photo-suite-camera" class="btn btn-clair btn-petit" title="Prendre en photo">📷<span> Photo</span></label></span>
+              <span class="choix-photo"><input id="photo-suite" class="photo-input" type="file" accept="image/*" multiple>
+              <label for="photo-suite" class="btn btn-clair btn-petit" title="Choisir des photos">🖼️<span> Galerie</span></label></span>
               <p class="photo-statut" id="statut-suite" role="status" hidden>⏳ Préparation de la photo…</p>
               <div class="photo-apercu" id="apercu-suite" hidden></div>
               <button class="btn btn-petit" type="submit">Envoyer</button>
@@ -293,6 +294,6 @@
   <script src="assets/js/phrases.js?v=2"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=21"></script>
+  <script src="assets/js/app.js?v=22"></script>
 </body>
 </html>

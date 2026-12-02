@@ -170,6 +170,12 @@ textarea { resize: vertical; }
 .puces button:hover, .puces button[aria-pressed="true"] { background: var(--violet-pale); border-color: var(--violet); }
 .photo { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .8rem; }
 .photo-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+/* Le champ fichier, invisible, est posé PAR-DESSUS le bouton : le doigt le touche directement
+   (certains téléphones et navigateurs d'applications ignorent le clic transmis par l'étiquette) */
+.choix-photo { position: relative; display: inline-flex; }
+.choix-photo .photo-input { inset: 0; width: 100%; height: 100%; z-index: 2; cursor: pointer; font-size: 0; }
+.choix-photo .photo-input:disabled { cursor: not-allowed; }
+.alerte-appli { margin: .8rem 0 0; padding: .8rem 1rem; border-radius: 12px; background: var(--soleil-pale); border: 2px solid var(--soleil); font-size: .95rem; }
 .photo-input:focus-visible + label { outline: 3px solid var(--violet); outline-offset: 3px; }
 .photo-statut { margin: 0; font-weight: 700; color: var(--violet-fonce); width: 100%; }
 .photo label.btn, .suite-actions label.btn { margin: 0; }

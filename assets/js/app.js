@@ -529,6 +529,10 @@
     });
     return vider;
   }
+  // Navigateur intégré à une application : prévenir que l'ajout de photos peut y être bloqué
+  if (/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|Snapchat|Line\/|LinkedInApp|GSA\/|; wv\)/i.test(navigator.userAgent || "")) {
+    Array.prototype.forEach.call(document.querySelectorAll(".alerte-appli"), function (p) { p.hidden = false; });
+  }
   var viderDepart = brancherPhoto("depart"), viderSuite = brancherPhoto("suite");
 
   /* ---------- Puces de passions ---------- */
