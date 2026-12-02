@@ -429,3 +429,13 @@ textarea { resize: vertical; }
   .bulle-machine[class*="theme-"] .mission h1, .bulle-machine[class*="theme-"] .mission h2, .bulle-machine[class*="theme-"] .mission h3 { color: #000 !important; background: none !important; }
   .encore { display: none !important; }
 }
+
+/* 📚 Mes missions */
+.historique ul { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.historique li { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border: 2px solid var(--bord); border-radius: 14px; background: var(--creme); }
+.histo-texte { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.histo-titre { font: 700 .98rem var(--titres); overflow-wrap: anywhere; }
+.histo-date { font-size: .85rem; color: var(--encre-douce); }
+.histo-suppr { background: none; border: 0; font-size: 1.15rem; cursor: pointer; padding: .3rem; }
+.barre-gauche { display: flex; flex-wrap: wrap; gap: .5rem; }
+.btn-histo-haut { cursor: pointer; font: 700 .9rem var(--titres); border-radius: 999px; padding: .45rem .9rem; border: 2px solid var(--violet); background: var(--blanc); color: var(--violet-fonce); }

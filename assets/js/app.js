@@ -40,7 +40,73 @@
     if (!sauvegarde) return;
     sauvegarde.quand = Date.now();
     sauvegarde.conversationId = conversationId;
+    if (!sauvegarde.id) sauvegarde.id = Date.now().toString(36);
     try { localStorage.setItem(CLE, JSON.stringify(sauvegarde)); } catch (e) {}
+    archiver(sauvegarde);
+  }
+
+  /* ---------- 📚 Mes missions : les 10 dernières, 30 jours, sur l'appareil seulement ---------- */
+  var CLE_HISTO = "dm-historique", MAX_HISTO = 10, DUREE_HISTO = 30 * 24 * 3600 * 1000;
+  function lireHisto() {
+    try {
+      var h = JSON.parse(localStorage.getItem(CLE_HISTO) || "[]");
+      return (Array.isArray(h) ? h : []).filter(function (m) { return m && m.id && Date.now() - m.quand < DUREE_HISTO; });
+    } catch (e) { return []; }
+  }
+  function ecrireHisto(h) {
+    h.sort(function (a, b) { return b.quand - a.quand; });
+    h = h.slice(0, MAX_HISTO);
+    while (h.length) {
+      try { localStorage.setItem(CLE_HISTO, JSON.stringify(h)); break; } catch (e) { h.pop(); } // mémoire pleine : on retire la plus ancienne
+    }
+    if (!h.length) localStorage.removeItem(CLE_HISTO);
+  }
+  function archiver(sv) {
+    if (!sv.fil.some(function (b) { return b.qui === "machine"; })) return; // rien à revoir tant que la machine n'a pas répondu
+    var h = lireHisto().filter(function (m) { return m.id !== sv.id; });
+    h.push(JSON.parse(JSON.stringify(sv)));
+    ecrireHisto(h);
+  }
+  function titreDe(m) {
+    var titres = [];
+    m.fil.forEach(function (b) {
+      if (b.qui !== "machine") return;
+      (b.md.match(/^#{1,3}\s+(.+)$/gm) || []).forEach(function (l) { titres.push(l.replace(/^#+\s+/, "").replace(/[*_`]/g, "")); });
+    });
+    return titres.filter(function (t) { return /mission/i.test(t); }).pop() || titres[0] || "Mission";
+  }
+  function afficherHisto() {
+    var box = $("historique"), liste = $("historique-liste"), h = lireHisto();
+    if (!box) return;
+    box.hidden = !h.length || !$("salle").hidden;
+    liste.innerHTML = "";
+    h.forEach(function (m) {
+      var li = document.createElement("li");
+      var t = document.createElement("span"); t.className = "histo-titre"; t.textContent = titreDe(m);
+      var d = document.createElement("span"); d.className = "histo-date";
+      d.textContent = new Date(m.quand).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }) + (m.univers ? " · " + m.univers : "");
+      var ouvrir = document.createElement("button"); ouvrir.type = "button"; ouvrir.className = "btn btn-petit"; ouvrir.textContent = "📖 Rouvrir";
+      ouvrir.addEventListener("click", function () { rouvrir(m.id); });
+      var suppr = document.createElement("button"); suppr.type = "button"; suppr.className = "histo-suppr"; suppr.textContent = "🗑️";
+      suppr.setAttribute("aria-label", "Supprimer la mission « " + titreDe(m) + " »");
+      suppr.addEventListener("click", function () {
+        ecrireHisto(lireHisto().filter(function (x) { return x.id !== m.id; }));
+        afficherHisto();
+      });
+      var txt = document.createElement("span"); txt.className = "histo-texte"; txt.appendChild(t); txt.appendChild(d);
+      li.appendChild(txt); li.appendChild(ouvrir); li.appendChild(suppr);
+      liste.appendChild(li);
+    });
+  }
+  function rouvrir(id) {
+    var m = lireHisto().filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    generation++;
+    if (synthese) synthese.cancel();
+    sauvegarde = JSON.parse(JSON.stringify(m));
+    sauvegarde.enCours = false;
+    try { localStorage.setItem(CLE, JSON.stringify(sauvegarde)); } catch (e) {}
+    afficherSauvegarde("📖 Mission rouverte : tu peux la revoir, ou continuer à parler à la machine.");
   }
   function effacerSauvegarde() { sauvegarde = null; localStorage.removeItem(CLE); }
   var MAX_PHOTOS = 5;
@@ -443,6 +509,7 @@
     $("porte").hidden = true;
     if (!$("salle").hidden) return; // mission retrouvée : on reste dessus
     $("depart").hidden = false;
+    afficherHisto();
   }
 
   $("porte").addEventListener("submit", function (e) {
@@ -764,6 +831,7 @@
     $("salle").hidden = false;
     $("fil").innerHTML = "";
     effacerSauvegarde();
+    $("historique").hidden = true;
     conversationId = null;
     try { localStorage.setItem("dm-profil", JSON.stringify({ prenom: $("prenom").value, classe: classe, passion: passion })); } catch (err) {}
     envoyer("/start", corps, texte, liste);
@@ -797,12 +865,17 @@
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-nouvelle]");
     if (b) nouvelleMission();
+    if (e.target.closest && e.target.closest("[data-historique]")) {
+      nouvelleMission();
+      setTimeout(function () { $("historique").scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+    }
   });
 
   $("imprimer").addEventListener("click", function () { window.print(); });
   $("nouvelle").addEventListener("click", function () { nouvelleMission(); });
   function nouvelleMission() {
     generation++;
+    if (sauvegarde) archiver(sauvegarde); // la mission quittée reste dans « Mes missions »
     conversationId = null;
     effacerSauvegarde();
     if (synthese) synthese.cancel();
@@ -814,6 +887,7 @@
     // Sans code d'accès enregistré, on repasse par la porte
     if (code) $("depart").hidden = false; else { $("porte").hidden = false; $("depart").hidden = true; }
     $("devoir").value = "";
+    afficherHisto();
     $("mission").scrollIntoView({ behavior: "smooth" });
     $("devoir").focus({ preventScroll: true });
   }
@@ -830,17 +904,29 @@
   } catch (e) {}
 
   // Mission retrouvée après une fermeture ou un rechargement de la page
+  // On ne la rouvre d'elle-même que si elle a été interrompue récemment (page perdue par erreur) :
+  // une mission terminée (trésor ouvert) ou vieille de plus de 3 heures reste dans « Mes missions ».
   sauvegarde = lireSauvegarde();
   if (sauvegarde && sauvegarde.fil.length) {
+    var terminee = sauvegarde.fil.some(function (b) { return b.etat && b.etat.tresor; });
+    var recente = Date.now() - sauvegarde.quand < 3 * 3600 * 1000;
+    if (sauvegarde.enCours || (recente && !terminee)) afficherSauvegarde("✨ Mission retrouvée ! Tu peux la reprendre là où tu l'avais laissée.");
+    else { archiver(sauvegarde); effacerSauvegarde(); afficherHisto(); }
+  } else afficherHisto();
+
+  function afficherSauvegarde(message) {
+    occupe(false);
     conversationId = sauvegarde.conversationId || null;
     contexte.univers = sauvegarde.univers || "";
     if (code) { $("porte").hidden = true; }
     $("depart").hidden = true;
     $("salle").hidden = false;
     $("fil").innerHTML = "";
+    archiver(sauvegarde);
     var info = document.createElement("p");
     info.className = "retrouvee";
-    info.innerHTML = "✨ Mission retrouvée ! Tu peux la reprendre là où tu l'avais laissée.<br>";
+    info.textContent = message;
+    info.appendChild(document.createElement("br"));
     var neuve = document.createElement("button");
     neuve.type = "button"; neuve.className = "btn btn-petit"; neuve.setAttribute("data-nouvelle", "");
     neuve.textContent = "✨ Ou commencer une nouvelle mission";
@@ -855,6 +941,7 @@
       else { sauvegarde.enCours = false; ecrire(); bulleMachine("La mission n'avait pas eu le temps de partir. Cliquez sur « Nouvelle mission » pour la relancer.", true); }
     }
     majVasy();
+    afficherHisto();
     setTimeout(function () { $("mission").scrollIntoView({ block: "start" }); }, 50);
   }
 })();
