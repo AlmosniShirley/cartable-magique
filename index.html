@@ -82,7 +82,7 @@
           <li>
             <span class="num">3</span>
             <h3>On donne le devoir</h3>
-            <p>Recopiez la consigne, ou ajoutez une ou plusieurs <strong>photos nettes</strong> (jusqu'à 5)&nbsp;: «&nbsp;📷 Prendre en photo&nbsp;» ouvre l'appareil photo, «&nbsp;🖼️ Choisir des photos&nbsp;» ouvre la galerie. Une leçon à apprendre marche aussi.</p>
+            <p>Recopiez la consigne, ou ajoutez une ou plusieurs <strong>photos nettes</strong> (jusqu'à 5)&nbsp;: «&nbsp;📷 Prendre en photo&nbsp;» ouvre l'appareil photo, «&nbsp;🖼️ Choisir une photo&nbsp;» ouvre la galerie (une photo à la fois&nbsp;: recommencez pour en ajouter d'autres). Une leçon à apprendre marche aussi.</p>
           </li>
           <li>
             <span class="num">4</span>
@@ -196,12 +196,12 @@
           <div class="photo">
             <span class="choix-photo"><input id="photo-depart-camera" class="photo-input" type="file" accept="image/*" capture="environment">
             <label for="photo-depart-camera" class="btn btn-clair btn-petit">📷<span> Prendre en photo</span></label></span>
-            <span class="choix-photo"><input id="photo-depart" class="photo-input" type="file" accept="image/*" multiple>
-            <label for="photo-depart" class="btn btn-clair btn-petit">🖼️<span> Choisir des photos</span></label></span>
+            <span class="choix-photo"><input id="photo-depart" class="photo-input" type="file" accept="image/*">
+            <label for="photo-depart" class="btn btn-clair btn-petit">🖼️<span> Choisir une photo</span></label></span>
             <p class="photo-statut" id="statut-depart" role="status" hidden>⏳ Préparation de la photo…</p>
             <div class="photo-apercu" id="apercu-depart" hidden></div>
           </div>
-          <p class="aide">Jusqu'à 5 photos (un exercice sur plusieurs pages, la leçon + l'exercice…). Cachez le nom de l'enfant et celui de l'école.</p>
+          <p class="aide">Jusqu'à 5 photos, une à la fois (un exercice sur plusieurs pages, la leçon + l'exercice…). Cachez le nom de l'enfant et celui de l'école.</p>
           <p class="alerte-appli" hidden>📱 Vous avez ouvert cette page depuis une application (WhatsApp, Messenger, Instagram, Gmail…). Certaines bloquent l'ajout de photos&nbsp;: ouvrez plutôt la page dans <strong>Safari</strong> ou <strong>Chrome</strong> (menu <strong>⋯</strong> → «&nbsp;Ouvrir dans le navigateur&nbsp;»).</p>
           <p class="erreur" id="depart-erreur" role="alert" hidden></p>
           <button class="btn" type="submit">Lancer la mission 🚀</button>
@@ -230,7 +230,7 @@
             <div class="suite-actions">
               <span class="choix-photo"><input id="photo-suite-camera" class="photo-input" type="file" accept="image/*" capture="environment">
               <label for="photo-suite-camera" class="btn btn-clair btn-petit" title="Prendre en photo">📷<span> Photo</span></label></span>
-              <span class="choix-photo"><input id="photo-suite" class="photo-input" type="file" accept="image/*" multiple>
+              <span class="choix-photo"><input id="photo-suite" class="photo-input" type="file" accept="image/*">
               <label for="photo-suite" class="btn btn-clair btn-petit" title="Choisir des photos">🖼️<span> Galerie</span></label></span>
               <p class="photo-statut" id="statut-suite" role="status" hidden>⏳ Préparation de la photo…</p>
               <div class="photo-apercu" id="apercu-suite" hidden></div>
@@ -294,6 +294,6 @@
   <script src="assets/js/phrases.js?v=2"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=22"></script>
+  <script src="assets/js/app.js?v=23"></script>
 </body>
 </html>

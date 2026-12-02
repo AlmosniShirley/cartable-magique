@@ -504,6 +504,15 @@
       entrees.forEach(function (i) { i.disabled = plein; });
       boutons.forEach(function (b) { if (b) b.classList.toggle("inactif", plein); });
       if (plein) montrerErreur(errId, MAX_PHOTOS + " photos maximum : retirez-en une pour en ajouter une autre.");
+      // Après une première photo, les boutons invitent à en ajouter une autre
+      boutons.forEach(function (b) {
+        if (!b || !b.lastChild) return;
+        if (!b.hasAttribute("data-texte")) b.setAttribute("data-texte", b.lastChild.textContent);
+        var court = b.getAttribute("data-texte").length < 10;
+        b.lastChild.textContent = photos[cle].length && !court
+          ? (/Prendre/.test(b.getAttribute("data-texte")) ? " Prendre une autre photo" : " Choisir une autre photo")
+          : b.getAttribute("data-texte");
+      });
     }
     function vider() { photos[cle] = []; entrees.forEach(function (i) { i.value = ""; }); afficher(); }
     entrees.forEach(function (input) {
