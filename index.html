@@ -6,7 +6,7 @@
   <title>Les Devoirs Magiques · Les devoirs deviennent des missions</title>
   <meta name="description" content="Les Devoirs Magiques font se passer les devoirs du CP au collège dans l'univers préféré de l'enfant (foot, espace, dinosaures…), avec des images, et s'adapte à sa façon d'apprendre. À faire avec un parent. Gratuit.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -106,7 +106,7 @@
         <div class="chat chat-exemple">
           <div class="bulle bulle-enfant"><p id="exemple-demande"></p></div>
           <div class="bulle bulle-machine">
-            <p class="barre-son"><button type="button" class="interrupteur-son" aria-pressed="true">🔊 Voix magique&nbsp;: activée</button></p>
+            <p class="barre-son"><button type="button" class="interrupteur-son" aria-pressed="true">🔊 Voix magique&nbsp;: activée</button><span class="voix-bloc" hidden><label class="voix-label">Voix&nbsp;<select class="choix-voix" aria-label="Choisir la voix"></select></label><button type="button" class="essayer-voix">▶ Essayer</button></span></p>
             <div class="mission" id="exemple-mission"></div>
           </div>
         </div>
@@ -225,7 +225,7 @@
         </div>
 
         <div id="salle" hidden>
-          <p class="barre-son"><span class="barre-gauche"><button type="button" class="btn-nouvelle-haut" data-nouvelle>✨ Nouvelle mission</button><button type="button" class="btn-histo-haut" data-historique>📚 Mes missions</button></span><button type="button" class="interrupteur-son" aria-pressed="true">🔊 Voix magique&nbsp;: activée</button></p>
+          <p class="barre-son"><span class="barre-gauche"><button type="button" class="btn-nouvelle-haut" data-nouvelle>✨ Nouvelle mission</button><button type="button" class="btn-histo-haut" data-historique>📚 Mes missions</button></span><button type="button" class="interrupteur-son" aria-pressed="true">🔊 Voix magique&nbsp;: activée</button><span class="voix-bloc" hidden><label class="voix-label">Voix&nbsp;<select class="choix-voix" aria-label="Choisir la voix"></select></label><button type="button" class="essayer-voix">▶ Essayer</button></span></p>
           <div class="chat" id="fil" aria-live="polite"></div>
           <div class="attente" id="attente" hidden>
             <span class="etoiles" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span>
@@ -310,6 +310,6 @@
   <script src="assets/js/phrases.js?v=3"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=31"></script>
+  <script src="assets/js/app.js?v=32"></script>
 </body>
 </html>

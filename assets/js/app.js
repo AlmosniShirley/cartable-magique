@@ -224,20 +224,38 @@
   }
 
   /* ---------- Voix magique (synthèse vocale du navigateur, rien n'est envoyé) ---------- */
-  var synthese = window.speechSynthesis || null, voixFr = null, voixChargees = false;
+  var synthese = window.speechSynthesis || null, voixFr = null, voixChargees = false, voixListe = [];
+  // Menu « Voix » : choisir parmi les voix naturelles du téléphone, et l'essayer
+  function remplirChoixVoix() {
+    Array.prototype.forEach.call(document.querySelectorAll(".choix-voix"), function (sel) {
+      sel.innerHTML = "";
+      voixListe.forEach(function (v) {
+        var o = document.createElement("option");
+        o.value = v.name;
+        o.textContent = v.name.replace(/\s*\(.*\)\s*/, "") + (/CA/i.test(v.lang) ? " (Québec)" : "") + (/premium|enhanced|améliorée/i.test(v.name) ? " ★" : "");
+        o.selected = voixFr && v.name === voixFr.name;
+        sel.appendChild(o);
+      });
+    });
+  }
   var sonActif = localStorage.getItem("dm-son") !== "off";
   function chargerVoix() {
     if (!synthese) return;
     var vs = synthese.getVoices();
     if (!vs.length) return;
     voixChargees = true;
-    var fr = vs.filter(function (v) { return /^fr/i.test(v.lang); });
-    // Voix françaises les plus chaleureuses d'abord (versions « améliorées » si installées)
+    // Seulement les voix naturelles : on écarte les voix « gadgets » (robots, papi, mamie…)
+    var GADGETS = /eddy|\bflo\b|grandma|grandpa|reed|rocko|sandy|shelley|jacques|albert|bad news|good news|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|novelty/i;
     var score = function (v) {
-      return (/fr[-_]FR/i.test(v.lang) ? 4 : 0) + (/premium|enhanced|améliorée|natural|neural/i.test(v.name) ? 3 : 0) +
-        (/audrey|am[ée]lie|aur[ée]lie|marie|denise|julie|hortense|google fran/i.test(v.name) ? 2 : 0);
+      return (/premium|enhanced|améliorée|natural|neural|online/i.test(v.name) ? 5 : 0) +
+        (/audrey|aur[ée]lie|am[ée]lie|thomas|marie|virginie|denise|henri|google fran/i.test(v.name) ? 3 : 0) +
+        (/fr[-_]FR/i.test(v.lang) ? 2 : 0);
     };
-    voixFr = fr.sort(function (a, b) { return score(b) - score(a); })[0] || null;
+    voixListe = vs.filter(function (v) { return /^fr/i.test(v.lang) && !GADGETS.test(v.name); })
+      .sort(function (a, b) { return score(b) - score(a); });
+    var choisie = localStorage.getItem("dm-voix");
+    voixFr = voixListe.filter(function (v) { return v.name === choisie; })[0] || voixListe[0] || null;
+    remplirChoixVoix();
     majInterrupteurs();
   }
   if (synthese) { chargerVoix(); synthese.onvoiceschanged = chargerVoix; }
@@ -257,12 +275,13 @@
   function dire(texte, forcer) {
     if (!synthese || (!sonActif && !forcer) || (voixChargees && !voixFr)) return;
     synthese.cancel();
-    parler(CRIS[Math.floor(Math.random() * CRIS.length)], 1.6, 1.1);
-    parler(texte, 1.35, 1.0);
+    parler(CRIS[Math.floor(Math.random() * CRIS.length)], 1.12, 1.0);
+    parler(texte, 1.05, 0.95);
   }
   function majInterrupteurs() {
     Array.prototype.forEach.call(document.querySelectorAll(".interrupteur-son"), function (b) {
       b.hidden = !voixDispo();
+      if (b.nextElementSibling && b.nextElementSibling.classList.contains("voix-bloc")) b.nextElementSibling.hidden = !voixDispo() || voixListe.length < 1;
       b.setAttribute("aria-pressed", String(sonActif));
       b.textContent = sonActif ? "🔊 Voix magique : activée" : "🔇 Voix magique : coupée";
     });
@@ -276,6 +295,16 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll(".interrupteur-son"), function (b) {
     b.addEventListener("click", function () { reglerSon(!sonActif); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".choix-voix"), function (sel) {
+    sel.addEventListener("change", function () {
+      voixFr = voixListe.filter(function (v) { return v.name === sel.value; })[0] || voixFr;
+      try { localStorage.setItem("dm-voix", sel.value); } catch (e) {}
+      remplirChoixVoix();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".essayer-voix"), function (b) {
+    b.addEventListener("click", function () { dire("Tu gagnes une plume magique ! Tu n'as rien lâché, bravo !", true); });
   });
 
   /* ---------- Récompenses et trésor : des surprises à ouvrir ---------- */
