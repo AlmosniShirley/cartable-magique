@@ -439,3 +439,9 @@ textarea { resize: vertical; }
 .histo-suppr { background: none; border: 0; font-size: 1.15rem; cursor: pointer; padding: .3rem; }
 .barre-gauche { display: flex; flex-wrap: wrap; gap: .5rem; }
 .btn-histo-haut { cursor: pointer; font: 700 .9rem var(--titres); border-radius: 999px; padding: .45rem .9rem; border: 2px solid var(--violet); background: var(--blanc); color: var(--violet-fonce); }
+
+/* Mission interrompue : encadré de reprise */
+.reprise { margin: 0 0 1.2rem; padding: 1rem 1.2rem; border-radius: 16px; background: var(--menthe-pale); border: 2px solid var(--menthe); }
+.reprise p { margin: 0 0 .8rem; font-weight: 700; }
+.reprise-boutons { display: flex; flex-wrap: wrap; gap: .6rem; }
+.version { opacity: .6; font-size: .85em; }

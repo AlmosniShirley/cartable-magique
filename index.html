@@ -6,7 +6,7 @@
   <title>Les Devoirs Magiques · Les devoirs deviennent des missions</title>
   <meta name="description" content="Les Devoirs Magiques font se passer les devoirs du CP au collège dans l'univers préféré de l'enfant (foot, espace, dinosaures…), avec des images, et s'adapte à sa façon d'apprendre. À faire avec un parent. Gratuit.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=19">
+  <link rel="stylesheet" href="assets/css/style.css?v=20">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -117,6 +117,15 @@
     <section id="mission" class="bloc">
       <div class="wrap wrap-etroit">
         <h2>À vous de jouer</h2>
+
+        <!-- Mission interrompue : proposée, jamais imposée -->
+        <div id="reprise" class="reprise" hidden>
+          <p id="reprise-texte"></p>
+          <div class="reprise-boutons">
+            <button type="button" class="btn" id="btn-reprendre">📖 Reprendre cette mission</button>
+            <button type="button" class="btn btn-clair" id="btn-ignorer">✨ Non, une nouvelle mission</button>
+          </div>
+        </div>
 
         <!-- Étape 1 : le parent ouvre -->
         <form id="porte" class="panneau" novalidate>
@@ -291,7 +300,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p><b>Les Devoirs Magiques</b>, une initiative BUILD RH. Les devoirs deviennent des missions.</p>
+      <p><b>Les Devoirs Magiques</b>, une initiative BUILD RH. Les devoirs deviennent des missions. <span class="version">Version du 2 décembre</span></p>
       <p class="pied-legal"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · Sans cookie ni mesure d'audience.</p>
     </div>
   </footer>
@@ -301,6 +310,6 @@
   <script src="assets/js/phrases.js?v=3"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=30"></script>
+  <script src="assets/js/app.js?v=31"></script>
 </body>
 </html>

@@ -101,6 +101,7 @@
   function rouvrir(id) {
     var m = lireHisto().filter(function (x) { return x.id === id; })[0];
     if (!m) return;
+    $("reprise").hidden = true;
     generation++;
     if (synthese) synthese.cancel();
     sauvegarde = JSON.parse(JSON.stringify(m));
@@ -832,6 +833,7 @@
     $("fil").innerHTML = "";
     effacerSauvegarde();
     $("historique").hidden = true;
+    $("reprise").hidden = true;
     conversationId = null;
     try { localStorage.setItem("dm-profil", JSON.stringify({ prenom: $("prenom").value, classe: classe, passion: passion })); } catch (err) {}
     envoyer("/start", corps, texte, liste);
@@ -904,15 +906,34 @@
   } catch (e) {}
 
   // Mission retrouvée après une fermeture ou un rechargement de la page
-  // On ne la rouvre d'elle-même que si elle a été interrompue récemment (page perdue par erreur) :
-  // une mission terminée (trésor ouvert) ou vieille de plus de 3 heures reste dans « Mes missions ».
+  // On ne la rouvre JAMAIS d'elle-même : on arrive toujours sur une page neuve.
+  // Si elle a été interrompue il y a moins de 3 heures, un encadré propose de la reprendre ;
+  // sinon elle reste disponible dans « Mes missions ».
   sauvegarde = lireSauvegarde();
   if (sauvegarde && sauvegarde.fil.length) {
+    archiver(sauvegarde);
     var terminee = sauvegarde.fil.some(function (b) { return b.etat && b.etat.tresor; });
     var recente = Date.now() - sauvegarde.quand < 3 * 3600 * 1000;
-    if (recente && (sauvegarde.enCours || !terminee)) afficherSauvegarde("✨ Mission retrouvée ! Tu peux la reprendre là où tu l'avais laissée.");
-    else { archiver(sauvegarde); effacerSauvegarde(); afficherHisto(); }
-  } else afficherHisto();
+    if (recente && (sauvegarde.enCours || !terminee)) {
+      var minutes = Math.max(1, Math.round((Date.now() - sauvegarde.quand) / 60000));
+      $("reprise-texte").textContent = (sauvegarde.enCours ? "⏳ Une mission était en préparation" : "📌 Une mission n'est pas terminée") +
+        " (il y a " + (minutes < 60 ? minutes + " min" : Math.round(minutes / 60) + " h") + ")." + " Voulez-vous la reprendre ?";
+      $("reprise").hidden = false;
+      var gardee = sauvegarde;
+      sauvegarde = null;
+      $("btn-reprendre").addEventListener("click", function () {
+        $("reprise").hidden = true;
+        sauvegarde = gardee;
+        afficherSauvegarde("✨ Mission reprise : tu peux continuer là où tu l'avais laissée.");
+      });
+      $("btn-ignorer").addEventListener("click", function () {
+        $("reprise").hidden = true;
+        localStorage.removeItem(CLE);
+        afficherHisto();
+      });
+    } else { effacerSauvegarde(); }
+  } else { sauvegarde = null; }
+  afficherHisto();
 
   function afficherSauvegarde(message) {
     occupe(false);
