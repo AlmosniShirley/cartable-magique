@@ -433,28 +433,62 @@
   });
 
   /* ---------- Photos : réduites avant l'envoi ---------- */
-  function reduirePhoto(file) {
+  // Lecture d'une photo, avec plusieurs méthodes de secours (certains téléphones en refusent une)
+  function estHeic(file) { return /hei[cf]/i.test((file.type || "") + " " + (file.name || "")); }
+  // Une étape de lecture qui ne répond pas est abandonnée au bout de 12 secondes
+  function avecDelai(promesse) {
     return new Promise(function (resolve, reject) {
-      if (!file || !/^image\//.test(file.type || "image/")) return reject(new Error("Ce fichier n'est pas une photo."));
-      var url = URL.createObjectURL(file), img = new Image();
-      img.onload = function () {
-        var k = Math.min(1, PHOTO_MAX_PX / Math.max(img.width, img.height));
-        var cv = document.createElement("canvas");
-        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-        var ctx = cv.getContext("2d");
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.drawImage(img, 0, 0, cv.width, cv.height);
-        URL.revokeObjectURL(url);
-        resolve(cv.toDataURL("image/jpeg", 0.85));
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Impossible de lire cette photo. Essayez une capture d'écran ou un autre format.")); };
-      img.src = url;
+      var t = setTimeout(function () { reject(new Error("delai")); }, 12000);
+      promesse.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
+    });
+  }
+  function chargerImage(src) {
+    return avecDelai(new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error("image")); };
+      img.src = src;
+    }));
+  }
+  function decoder(file) {
+    var url = URL.createObjectURL(file);
+    return chargerImage(url).then(function (img) { URL.revokeObjectURL(url); return img; }, function () {
+      URL.revokeObjectURL(url);
+      if (!window.createImageBitmap) throw new Error("bitmap");
+      return avecDelai(createImageBitmap(file, { imageOrientation: "from-image" }));
+    }).catch(function () {
+      return avecDelai(new Promise(function (resolve, reject) {
+        var lecteur = new FileReader();
+        lecteur.onload = function () { chargerImage(lecteur.result).then(resolve, reject); };
+        lecteur.onerror = function () { reject(new Error("lecture")); };
+        lecteur.readAsDataURL(file);
+      }));
+    });
+  }
+  function reduirePhoto(file) {
+    if (!file || (file.type && !/^image\//.test(file.type) && !estHeic(file))) return Promise.reject(new Error("Ce fichier n'est pas une photo."));
+    return decoder(file).then(function (img) {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      var k = Math.min(1, PHOTO_MAX_PX / Math.max(w, h));
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      if (img.close) img.close();
+      return cv.toDataURL("image/jpeg", 0.85);
+    }, function () {
+      throw new Error(estHeic(file)
+        ? "Cette photo est au format HEIC, que ce navigateur ne sait pas lire. Faites plutôt une capture d'écran de la photo, ou utilisez le bouton « 📷 Prendre en photo »."
+        : "Impossible de lire cette photo. Essayez le bouton « 📷 Prendre en photo », ou une capture d'écran.");
     });
   }
 
   function brancherPhoto(cle) {
-    var input = $("photo-" + cle), apercu = $("apercu-" + cle), errId = cle + "-erreur";
-    var bouton = document.querySelector('label[for="photo-' + cle + '"]');
+    var entrees = [$("photo-" + cle), $("photo-" + cle + "-camera")].filter(Boolean);
+    var boutons = entrees.map(function (i) { return document.querySelector('label[for="' + i.id + '"]'); });
+    var apercu = $("apercu-" + cle), statut = $("statut-" + cle), errId = cle + "-erreur";
+    var enCours = 0;
     function afficher() {
       apercu.innerHTML = "";
       photos[cle].forEach(function (dataUrl, i) {
@@ -467,24 +501,30 @@
       });
       apercu.hidden = photos[cle].length === 0;
       var plein = photos[cle].length >= MAX_PHOTOS;
-      input.disabled = plein;
-      bouton.classList.toggle("inactif", plein);
-      bouton.lastChild.textContent = photos[cle].length ? (plein ? " " + MAX_PHOTOS + " photos maximum" : " Ajouter une autre photo") : bouton.getAttribute("data-texte");
+      entrees.forEach(function (i) { i.disabled = plein; });
+      boutons.forEach(function (b) { if (b) b.classList.toggle("inactif", plein); });
+      if (plein) montrerErreur(errId, MAX_PHOTOS + " photos maximum : retirez-en une pour en ajouter une autre.");
     }
-    bouton.setAttribute("data-texte", bouton.lastChild.textContent);
-    function vider() { photos[cle] = []; input.value = ""; afficher(); }
-    input.addEventListener("change", function () {
-      var fichiers = Array.prototype.slice.call(input.files || []);
-      input.value = "";
-      if (!fichiers.length) return;
-      var place = MAX_PHOTOS - photos[cle].length;
-      if (fichiers.length > place) montrerErreur(errId, "5 photos maximum : les photos en trop n'ont pas été ajoutées.");
-      else montrerErreur(errId, "");
-      Promise.all(fichiers.slice(0, place).map(function (f) {
-        return reduirePhoto(f).then(function (d) { return d; }, function (err) { montrerErreur(errId, err.message); return null; });
-      })).then(function (liste) {
-        liste.forEach(function (d) { if (d && photos[cle].length < MAX_PHOTOS) photos[cle].push(d); });
-        afficher();
+    function vider() { photos[cle] = []; entrees.forEach(function (i) { i.value = ""; }); afficher(); }
+    entrees.forEach(function (input) {
+      input.addEventListener("change", function () {
+        var fichiers = Array.prototype.slice.call(input.files || []);
+        if (!fichiers.length) return;
+        var place = MAX_PHOTOS - photos[cle].length;
+        if (fichiers.length > place) montrerErreur(errId, MAX_PHOTOS + " photos maximum : les photos en trop n'ont pas été ajoutées.");
+        else montrerErreur(errId, "");
+        enCours++;
+        statut.textContent = fichiers.length > 1 ? "⏳ Préparation des photos…" : "⏳ Préparation de la photo…";
+        statut.hidden = false;
+        Promise.all(fichiers.slice(0, place).map(function (f) {
+          return reduirePhoto(f).then(function (d) { return d; }, function (err) { montrerErreur(errId, err.message); return null; });
+        })).then(function (liste) {
+          liste.forEach(function (d) { if (d && photos[cle].length < MAX_PHOTOS) photos[cle].push(d); });
+          afficher();
+        }).then(function () {
+          input.value = ""; // remis à zéro APRÈS la lecture (sinon certains téléphones perdent le fichier)
+          if (--enCours <= 0) { enCours = 0; statut.hidden = true; }
+        });
       });
     });
     return vider;

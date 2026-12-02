@@ -171,6 +171,7 @@ textarea { resize: vertical; }
 .photo { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .8rem; }
 .photo-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .photo-input:focus-visible + label { outline: 3px solid var(--violet); outline-offset: 3px; }
+.photo-statut { margin: 0; font-weight: 700; color: var(--violet-fonce); width: 100%; }
 .photo label.btn, .suite-actions label.btn { margin: 0; }
 .photo-apercu { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .7rem; font-size: .95rem; width: 100%; }
 .photo-apercu figure { margin: 0; display: grid; justify-items: center; gap: .2rem; }
