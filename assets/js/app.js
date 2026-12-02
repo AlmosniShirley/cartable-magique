@@ -192,29 +192,51 @@
 
   // Les sections finales « Note pour l'adulte » (réponses) et « Repère orthopédagogique »
   // sont rangées dans un encadré replié, pour que l'enfant ne voie pas les réponses.
+  // Seules les sections « Note pour l'adulte » (les réponses) et « Repère orthopédagogique » sont rangées
+  // dans l'encadré replié. On range chaque section seule (son titre + son contenu jusqu'au titre suivant),
+  // jamais le reste du message : le rituel, les épreuves et le mot aux parents restent visibles.
   function rangerPourAdulte(el) {
-    var enfants = Array.prototype.slice.call(el.children), debut = -1;
-    var motif = /pour l['’]adulte|orthop[ée]dagogique|👨‍👩‍👧|🧭/i;
+    var motif = /note (pour|à|a) l['’]adulte|r[ée]ponses attendues|rep[èe]re (d['’]inspiration )?orthop[ée]dagogique/i;
+    var niveau = function (n) {
+      if (/^H[1-6]$/.test(n.tagName)) return +n.tagName[1];
+      if (n.tagName === "P" && n.firstElementChild && /^(STRONG|B)$/.test(n.firstElementChild.tagName) &&
+          n.textContent.trim().indexOf(n.firstElementChild.textContent.trim()) <= 3) return 7; // paragraphe-titre en gras
+      return 0;
+    };
+    var texteTitre = function (n) {
+      if (n.tagName === "DETAILS") return (n.querySelector("summary") || n).textContent;
+      if (n.tagName === "P") return n.firstElementChild.textContent;
+      return n.textContent;
+    };
+    var enfants = Array.prototype.slice.call(el.children), aRanger = [];
     for (var i = 0; i < enfants.length; i++) {
-      var n = enfants[i], tag = n.tagName;
-      var titre = /^H[1-6]$/.test(tag) || tag === "DETAILS" ||
-        (tag === "P" && n.firstElementChild && /^(STRONG|B)$/.test(n.firstElementChild.tagName) && n.textContent.trim().indexOf(n.firstElementChild.textContent.trim()) <= 3);
-      if (titre && motif.test((tag === "DETAILS" ? (n.querySelector("summary") || n) : (tag === "P" ? n.firstElementChild : n)).textContent)) { debut = i; break; }
+      var n = enfants[i], niv = niveau(n);
+      if (n.tagName === "DETAILS" && motif.test(texteTitre(n))) { aRanger.push(n); continue; }
+      if (!niv || !motif.test(texteTitre(n))) continue;
+      aRanger.push(n);
+      // Le contenu de la section, jusqu'au prochain titre de même niveau ou plus important
+      for (var k = i + 1; k < enfants.length; k++) {
+        var nk = niveau(enfants[k]);
+        if (nk && (niv === 7 || nk <= niv)) break;
+        aRanger.push(enfants[k]);
+      }
+      i = k - 1;
     }
-    if (debut < 0) return;
-    // On emporte aussi un trait de séparation juste avant
-    if (debut > 0 && enfants[debut - 1].tagName === "HR") debut--;
+    if (!aRanger.length) return;
     var boite = document.createElement("details");
     boite.className = "pour-adulte";
     var resume = document.createElement("summary");
     resume.textContent = "👨‍👩‍👧 Réservé à l'adulte : réponses et conseils";
     boite.appendChild(resume);
     var contenu = document.createElement("div");
-    for (var j = debut; j < enfants.length; j++) {
-      if (enfants[j].tagName === "HR") { enfants[j].remove(); continue; }
-      if (enfants[j].tagName === "DETAILS") enfants[j].open = true;
-      contenu.appendChild(enfants[j]);
-    }
+    aRanger.forEach(function (n) {
+      // Un trait de séparation juste avant une section rangée part avec elle
+      var avant = n.previousElementSibling;
+      if (avant && avant.tagName === "HR") avant.remove();
+      if (n.tagName === "HR") { n.remove(); return; }
+      if (n.tagName === "DETAILS") n.open = true;
+      contenu.appendChild(n);
+    });
     // Libellé : « Repère d'inspiration orthopédagogique »
     Array.prototype.forEach.call(contenu.querySelectorAll("h1,h2,h3,h4,strong,summary"), function (t) {
       if (/rep[èe]re orthop[ée]dagogique/i.test(t.textContent)) t.textContent = t.textContent.replace(/rep[èe]re orthop[ée]dagogique/i, "Repère d'inspiration orthopédagogique");
