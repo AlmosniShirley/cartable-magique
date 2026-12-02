@@ -195,7 +195,7 @@
   }
   function majInterrupteurs() {
     Array.prototype.forEach.call(document.querySelectorAll(".interrupteur-son"), function (b) {
-      b.parentNode.hidden = !voixDispo();
+      b.hidden = !voixDispo();
       b.setAttribute("aria-pressed", String(sonActif));
       b.textContent = sonActif ? "🔊 Voix magique : activée" : "🔇 Voix magique : coupée";
     });
@@ -630,12 +630,15 @@
     $("attente").hidden = !oui;
     $("suite").hidden = oui;
     $("suite").querySelector("[type=submit]").disabled = oui;
-    Array.prototype.forEach.call(document.querySelectorAll(".outils-fin button"), function (b) { b.disabled = oui; });
+    // « Nouvelle mission » reste toujours utilisable, même pendant que la machine travaille
+    Array.prototype.forEach.call(document.querySelectorAll(".outils-fin button:not(#nouvelle)"), function (b) { b.disabled = oui; });
     if (oui) $("attente-texte").textContent = ATTENTES[0][1];
   }
 
-  function attendre(n, ratees) {
+  function attendre(n, ratees, g) {
     ratees = ratees || 0;
+    if (g === undefined) g = generation;
+    if (g !== generation) return Promise.reject({ abandon: true }); // mission abandonnée : on arrête d'interroger
     return new Promise(function (r) { setTimeout(r, POLL_MS); }).then(function () {
       return api("/result?c=" + encodeURIComponent(conversationId)).catch(function (err) {
         // Coupure réseau passagère (téléphone, Wi-Fi…) : on réessaie sans abandonner
@@ -645,7 +648,7 @@
     }).then(function (data) {
       if (data.status === "done") return data.content;
       if (data.status === "error") throw new Error(data.error || "La machine n'a pas pu répondre.");
-      if (data.status === "reseau") return attendre(n + 1, ratees + 1);
+      if (data.status === "reseau") return attendre(n + 1, ratees + 1, g);
       if (n >= POLL_MAX) {
         var e = new Error("La machine travaille encore sur ce long devoir. Votre mission n'est pas perdue : cliquez ci-dessous dans un petit moment pour la récupérer.");
         e.reprendre = true; throw e;
@@ -656,7 +659,7 @@
       if (images) $("attente-texte").textContent = images > 1 ? "Elle dessine les images de ta mission… 🎨 (" + images + " images)" : "Elle dessine l'image de ta mission… 🎨";
       else if (/enable/.test(actions)) $("attente-texte").textContent = "Elle prépare ses pinceaux et ses outils…";
       else ATTENTES.forEach(function (a) { if (n === a[0]) $("attente-texte").textContent = a[1]; });
-      return attendre(n + 1, 0);
+      return attendre(n + 1, 0, g);
     });
   }
 
@@ -680,9 +683,14 @@
     majVasy();
   }
 
+  // Numéro de mission : une réponse qui arrive après « Nouvelle mission » est ignorée
+  var generation = 0;
+  function siActuelle(g, f) { return function (x) { if (g === generation) return f(x); }; }
+
   function patienter() {
+    var g = generation;
     occupe(true);
-    return attendre(0).then(recevoir).catch(signaler).then(function () { occupe(false); });
+    return attendre(0).then(siActuelle(g, recevoir)).catch(siActuelle(g, signaler)).then(siActuelle(g, function () { occupe(false); }));
   }
 
   function signaler(err) {
@@ -697,10 +705,13 @@
     sauvegarde.enCours = true; ecrire();
     majVasy();
     occupe(true);
+    var g = generation;
     return api(chemin, corps).then(function (data) {
+      if (g !== generation) throw { abandon: true };
       if (data.conversationId) { conversationId = data.conversationId; ecrire(); }
       return attendre(0);
-    }).then(recevoir).catch(function (err) {
+    }).then(siActuelle(g, recevoir)).catch(function (err) {
+      if (g !== generation || (err && err.abandon)) return;
       // Le message n'est jamais parti : on ne le garde pas comme « en cours »
       if (sauvegarde && !conversationId) effacerSauvegarde();
       else if (sauvegarde && !err.reprendre) {
@@ -709,7 +720,7 @@
         ecrire();
       }
       signaler(err);
-    }).then(function () { occupe(false); });
+    }).then(siActuelle(g, function () { occupe(false); }));
   }
 
   /* ---------- Étapes 2 et 3 : lancer la mission ---------- */
@@ -782,18 +793,30 @@
     $("suite").requestSubmit();
   });
 
+  // Tous les boutons « Nouvelle mission » (en haut, dans le bandeau « Mission retrouvée »…)
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-nouvelle]");
+    if (b) nouvelleMission();
+  });
+
   $("imprimer").addEventListener("click", function () { window.print(); });
-  $("nouvelle").addEventListener("click", function () {
+  $("nouvelle").addEventListener("click", function () { nouvelleMission(); });
+  function nouvelleMission() {
+    generation++;
     conversationId = null;
     effacerSauvegarde();
+    if (synthese) synthese.cancel();
+    occupe(false);
     majVasy();
+    viderSuite();
     $("fil").innerHTML = "";
     $("salle").hidden = true;
-    $("depart").hidden = false;
+    // Sans code d'accès enregistré, on repasse par la porte
+    if (code) $("depart").hidden = false; else { $("porte").hidden = false; $("depart").hidden = true; }
     $("devoir").value = "";
     $("mission").scrollIntoView({ behavior: "smooth" });
     $("devoir").focus({ preventScroll: true });
-  });
+  }
 
   /* ---------- Démarrage ---------- */
   majInterrupteurs();
@@ -817,7 +840,11 @@
     $("fil").innerHTML = "";
     var info = document.createElement("p");
     info.className = "retrouvee";
-    info.textContent = "✨ Mission retrouvée ! Tu peux la reprendre là où tu l'avais laissée.";
+    info.innerHTML = "✨ Mission retrouvée ! Tu peux la reprendre là où tu l'avais laissée.<br>";
+    var neuve = document.createElement("button");
+    neuve.type = "button"; neuve.className = "btn btn-petit"; neuve.setAttribute("data-nouvelle", "");
+    neuve.textContent = "✨ Ou commencer une nouvelle mission";
+    info.appendChild(neuve);
     $("fil").appendChild(info);
     sauvegarde.fil.forEach(function (b) {
       if (b.qui === "enfant") bulleEnfant(b.texte, null, b.photos);

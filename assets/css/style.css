@@ -247,7 +247,10 @@ textarea { resize: vertical; }
 .reponse-label-visible { display: block; margin: 0 0 .4rem; font: 700 1.05rem var(--titres); color: var(--violet-fonce); }
 
 /* Voix magique */
-.barre-son { margin: 0 0 .8rem; text-align: right; }
+.barre-son { margin: 0 0 .8rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
+#salle .barre-son { justify-content: space-between; }
+.btn-nouvelle-haut { cursor: pointer; font: 700 .9rem var(--titres); border-radius: 999px; padding: .45rem .9rem; border: 2px solid var(--violet); background: var(--violet); color: #fff; }
+.retrouvee .btn { margin-top: .7rem; }
 .interrupteur-son, .btn-reecouter { cursor: pointer; font: 700 .9rem var(--titres); border-radius: 999px; padding: .45rem .9rem; border: 2px solid var(--bord); background: var(--blanc); color: var(--violet-fonce); }
 .interrupteur-son[aria-pressed="false"] { color: var(--encre-douce); background: var(--creme-2); }
 .btn-reecouter { margin-top: .5rem; font-size: .85rem; padding: .3rem .8rem; }
