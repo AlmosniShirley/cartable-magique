@@ -451,3 +451,7 @@ textarea { resize: vertical; }
 .voix-label { font: 700 .85rem var(--titres); color: var(--encre-douce); display: inline-flex; align-items: center; gap: .3rem; }
 .choix-voix { font: 600 .9rem var(--texte, inherit); padding: .35rem .5rem; border-radius: 10px; border: 2px solid var(--bord); background: var(--blanc); max-width: 11rem; }
 .essayer-voix { cursor: pointer; font: 700 .85rem var(--titres); border-radius: 999px; padding: .4rem .8rem; border: 2px solid var(--bord); background: var(--blanc); color: var(--violet-fonce); }
+
+/* Code gratuit Payhip */
+.code-gratuit { margin: 0 0 1rem; padding: .9rem 1rem; border-radius: 14px; background: var(--soleil-pale); border: 2px solid var(--soleil); }
+.code-gratuit p { margin: 0 0 .7rem; }

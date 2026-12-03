@@ -16,3 +16,5 @@ ALLOWED_ORIGINS = "https://almosnishirley.github.io,http://localhost:8000"
 #   DUST_API_KEY   clé API Dust (obligatoire)
 #   ACCESS_CODE    code personnel de Shirley (tests)
 #   FAMILY_CODES   codes gratuits donnés aux familles, séparés par des virgules
+# Missions par clé Payhip ("0" = illimité). Secret à poser : npx wrangler secret put PAYHIP_SECRET
+PAYHIP_MAX_USES = "0"

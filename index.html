@@ -6,7 +6,7 @@
   <title>Les Devoirs Magiques · Les devoirs deviennent des missions</title>
   <meta name="description" content="Les Devoirs Magiques font se passer les devoirs du CP au collège dans l'univers préféré de l'enfant (foot, espace, dinosaures…), avec des images, et s'adapte à sa façon d'apprendre. À faire avec un parent. Gratuit.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=22">
+  <link rel="stylesheet" href="assets/css/style.css?v=23">
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -72,7 +72,7 @@
           <li>
             <span class="num">1</span>
             <h3>Le parent ouvre la porte magique</h3>
-            <p>Entrez le code d'accès que l'on vous a donné, puis cochez la case qui confirme que vous accompagnez votre enfant.</p>
+            <p>Obtenez votre code gratuit en laissant votre e-mail sur Payhip (aucun paiement), entrez-le, puis cochez la case qui confirme que vous accompagnez votre enfant.</p>
           </li>
           <li>
             <span class="num">2</span>
@@ -130,9 +130,13 @@
         <!-- Étape 1 : le parent ouvre -->
         <form id="porte" class="panneau" novalidate>
           <h3><span class="num num-petit">1</span> Le parent ouvre la porte magique</h3>
-          <label for="code">Code d'accès</label>
-          <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-          <p class="aide">Vous n'avez pas de code ? <a data-contact href="#">Demandez-le par e-mail</a>.</p>
+          <div class="code-gratuit">
+            <p><strong>Pas encore de code&nbsp;?</strong> Il est <strong>gratuit</strong>&nbsp;: indiquez votre e-mail sur Payhip (0&nbsp;€, aucun paiement) et votre code arrive aussitôt par e-mail, sous le nom de «&nbsp;clé de licence&nbsp;».</p>
+            <a class="btn btn-clair btn-petit" data-payhip href="https://payhip.com/b/lE8Ja" target="_blank" rel="noopener">🎁 Obtenir mon code gratuit</a>
+          </div>
+          <label for="code">Votre code <span class="facultatif">(la «&nbsp;clé de licence&nbsp;» reçue par e-mail)</span></label>
+          <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. ABCDE-FGHIJ-KLMNO-PQRST" required>
+          <p class="aide">Vous ne le saisissez qu'une fois&nbsp;: il est ensuite gardé sur cet appareil. Un souci&nbsp;? <a data-contact href="#">Écrivez-nous</a>.</p>
           <label class="case">
             <input id="accord" type="checkbox" required>
             <span>Je suis le parent (ou l'adulte responsable) et j'accompagne mon enfant. J'ai lu <a href="confidentialite.html">comment ses données sont protégées</a>.</span>
@@ -305,11 +309,11 @@
     </div>
   </footer>
 
-  <script src="assets/js/config.js?v=1"></script>
+  <script src="assets/js/config.js?v=2"></script>
   <script src="assets/js/exemple.js?v=5"></script>
   <script src="assets/js/phrases.js?v=3"></script>
   <script src="assets/vendor/marked.min.js"></script>
   <script src="assets/vendor/purify.min.js"></script>
-  <script src="assets/js/app.js?v=36"></script>
+  <script src="assets/js/app.js?v=37"></script>
 </body>
 </html>

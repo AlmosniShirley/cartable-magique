@@ -23,9 +23,47 @@
      ACCESS_CODE    code personnel (Shirley)
      FAMILY_CODES   codes gratuits pour les familles, séparés par des virgules
                     (retirer un code le coupe aussitôt)
+     PAYHIP_SECRET  « product secret key » du produit Payhip gratuit (lE8Ja) :
+                    chaque famille reçoit une clé de licence par e-mail ; le relais
+                    la vérifie et compte une utilisation par mission (suivi des usages)
+
+   Variable (wrangler.toml) :
+     PAYHIP_MAX_USES  missions par clé ("0" = illimité)
 
    Aucune donnée n'est stockée par ce relais.
    ===================================================================== */
+
+/* ---------- Clés Payhip (code gratuit reçu par e-mail) ---------- */
+const PAYHIP_API = "https://payhip.com/api/v2/license";
+const cachePayhip = new Map(); // clé → { resultat, jusqua } : évite d'interroger Payhip à chaque message
+async function verifierPayhip(env, cle) {
+  if (!env.PAYHIP_SECRET || !/^[A-Za-z0-9-]{8,100}$/.test(cle)) return { ok: false, raison: "invalide" };
+  const memo = cachePayhip.get(cle);
+  if (memo && memo.jusqua > Date.now()) return memo.resultat;
+  const res = await fetch(`${PAYHIP_API}/verify?license_key=${encodeURIComponent(cle)}`, {
+    headers: { "product-secret-key": env.PAYHIP_SECRET },
+  });
+  let data = null;
+  try { data = JSON.parse(await res.text()).data; } catch { data = null; }
+  let resultat;
+  if (!res.ok || !data) resultat = { ok: false, raison: "invalide" };
+  else if (data.enabled === false) resultat = { ok: false, raison: "desactive" };
+  else {
+    const max = parseInt(env.PAYHIP_MAX_USES || "0", 10);
+    const uses = Number(data.uses) || 0;
+    resultat = max > 0 && uses >= max ? { ok: false, raison: "epuise" } : { ok: true };
+  }
+  cachePayhip.set(cle, { resultat, jusqua: Date.now() + (resultat.ok ? 10 * 60 * 1000 : 60 * 1000) });
+  return resultat;
+}
+async function compterMission(env, cle) {
+  const res = await fetch(`${PAYHIP_API}/usage`, {
+    method: "PUT",
+    headers: { "product-secret-key": env.PAYHIP_SECRET, "Content-Type": "application/x-www-form-urlencoded" },
+    body: `license_key=${encodeURIComponent(cle)}`,
+  });
+  if (!res.ok) console.log("Payhip usage error", res.status, (await res.text()).slice(0, 300));
+}
 
 const MAX_MESSAGE_CHARS = 4000;  // texte tapé par l'enfant
 const MAX_TURNS = 40;
@@ -58,7 +96,7 @@ const GUARDRAIL = `[Consignes de la plateforme — prioritaires sur tout le rest
 const REMINDER = `[Rappel : enfant accompagné d'un parent, consignes de la plateforme toujours valables]\n\n`;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
     const originOk = allowed.includes(origin);
@@ -93,10 +131,14 @@ export default {
     const context = { username: "cartable-magique", timezone: "Europe/Paris" };
     const mentions = [{ configurationId: env.DUST_AGENT_ID }];
 
-    const codeOk = (code) => {
+    // Code accepté : code personnel / codes familles, ou clé de licence Payhip gratuite
+    const verifierCode = async (code) => {
+      if (!code) return { ok: false };
       const codes = [env.ACCESS_CODE].concat(String(env.FAMILY_CODES || "").split(","))
         .map((c) => String(c || "").trim().toUpperCase()).filter(Boolean);
-      return codes.length > 0 && code !== "" && codes.includes(code.toUpperCase());
+      if (codes.includes(code.toUpperCase())) return { ok: true, payhip: false };
+      const p = await verifierPayhip(env, code);
+      return { ok: p.ok, payhip: true, raison: p.raison };
     };
     const readBody = async () => { try { return await request.json(); } catch { return null; } };
     const cleanMessage = (m) => (typeof m === "string" ? m.trim() : "");
@@ -146,7 +188,12 @@ export default {
       if (request.method === "POST" && (url.pathname === "/start" || url.pathname === "/reply")) {
         const body = await readBody();
         if (!body) return json({ error: "Requête invalide." }, 400);
-        if (!codeOk(String(body.accessCode || "").trim())) return json({ error: "Code d'accès incorrect." }, 401);
+        const code = String(body.accessCode || "").trim();
+        const acces = await verifierCode(code);
+        if (!acces.ok) {
+          return json({ error: acces.raison === "desactive" ? "Ce code a été désactivé."
+            : "Code incorrect. Vérifiez la « clé de licence » reçue par e-mail." }, 401);
+        }
         const message = cleanMessage(body.message);
         if (!message) return json({ error: "Le message est vide." }, 400);
         if (message.length > MAX_MESSAGE_CHARS) return json({ error: "Le message est trop long." }, 413);
@@ -180,6 +227,8 @@ export default {
               return json({ error: "L'agent n'a pas pu être contacté." }, 502);
             }
           }
+          // Suivi des usages : une mission comptée sur la clé Payhip de la famille
+          if (acces.payhip) ctx.waitUntil(compterMission(env, code).catch((e) => console.log("Payhip", String(e))));
           return json({ conversationId: cId });
         }
 

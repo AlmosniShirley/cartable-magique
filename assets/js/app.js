@@ -534,6 +534,8 @@
     if (C.EMAIL) a.href = "mailto:" + C.EMAIL + "?subject=" + encodeURIComponent("Code d'accès Les Devoirs Magiques");
   });
 
+  if (C.PAYHIP) Array.prototype.forEach.call(document.querySelectorAll("[data-payhip]"), function (a) { a.href = C.PAYHIP; });
+
   /* ---------- Appels au relais ---------- */
   function api(path, body) {
     var opts = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
@@ -574,7 +576,7 @@
       ouvrir();
       $("classe").focus();
     }).catch(function (err) {
-      if (err.status === 401) { $("code").setAttribute("aria-invalid", "true"); montrerErreur("porte-erreur", "Ce code ne fonctionne pas. Vérifiez-le, ou demandez-en un."); }
+      if (err.status === 401) { $("code").setAttribute("aria-invalid", "true"); montrerErreur("porte-erreur", "Ce code ne fonctionne pas. Copiez-collez la « clé de licence » reçue par e-mail, ou obtenez un code gratuit avec le bouton 🎁 ci-dessus."); }
       else montrerErreur("porte-erreur", err.message);
     }).then(function () { btn.disabled = false; });
   });
