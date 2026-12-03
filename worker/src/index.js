@@ -41,10 +41,12 @@ async function verifierPayhip(env, cle) {
   const memo = cachePayhip.get(cle);
   if (memo && memo.jusqua > Date.now()) return memo.resultat;
   const res = await fetch(`${PAYHIP_API}/verify?license_key=${encodeURIComponent(cle)}`, {
-    headers: { "product-secret-key": env.PAYHIP_SECRET },
+    headers: { "product-secret-key": String(env.PAYHIP_SECRET).trim() },
   });
+  const texte = await res.text();
   let data = null;
-  try { data = JSON.parse(await res.text()).data; } catch { data = null; }
+  try { data = JSON.parse(texte).data; } catch { data = null; }
+  if (!res.ok || !data) console.log("Payhip verify", res.status, texte.slice(0, 200));
   let resultat;
   if (!res.ok || !data) resultat = { ok: false, raison: "invalide" };
   else if (data.enabled === false) resultat = { ok: false, raison: "desactive" };
@@ -59,7 +61,7 @@ async function verifierPayhip(env, cle) {
 async function compterMission(env, cle) {
   const res = await fetch(`${PAYHIP_API}/usage`, {
     method: "PUT",
-    headers: { "product-secret-key": env.PAYHIP_SECRET, "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { "product-secret-key": String(env.PAYHIP_SECRET).trim(), "Content-Type": "application/x-www-form-urlencoded" },
     body: `license_key=${encodeURIComponent(cle)}`,
   });
   if (!res.ok) console.log("Payhip usage error", res.status, (await res.text()).slice(0, 300));
