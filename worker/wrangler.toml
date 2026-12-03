@@ -10,7 +10,7 @@ DUST_WORKSPACE_ID = "LiNKoSV40F"
 # Agent éducatif enfants
 DUST_AGENT_ID = "3Ii6TVKNhK"
 # Ajouter le domaine du futur site ici
-ALLOWED_ORIGINS = "https://almosnishirley.github.io,http://localhost:8000"
+ALLOWED_ORIGINS = "https://devoirsmagiques.fr,https://www.devoirsmagiques.fr,https://almosnishirley.github.io,http://localhost:8000"
 
 # Secrets — jamais dans ce fichier (npx wrangler secret put <NOM> depuis worker/) :
 #   DUST_API_KEY   clé API Dust (obligatoire)
